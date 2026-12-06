@@ -1051,3 +1051,6 @@ html[data-profil] .top::before{opacity:0}
 .pro-ico,.eng-ico,.ouvert-ico,.ct-ico{background:none!important;color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
 .pro-ico svg,.eng-ico svg,.ouvert-ico svg{stroke-width:1.6}
 .ct-ico svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* cibles tactiles d'au moins 44 px */
+.panneau .voir{min-height:44px;margin-block:-10px}
+.pastilles a,.pastille-langue{min-height:44px}

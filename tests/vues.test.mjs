@@ -212,7 +212,7 @@ test('accueil : carrousel qui défile seul (sauf mouvement réduit), repères af
   let p = await env.page({ mouvementReduit: false });
   /* une diapo toutes les 5 s ; marge large car, sous la charge de toute la suite, le défilement peut prendre plusieurs secondes de plus */
   await p.waitForFunction(() => document.querySelector('#vue .carrousel .points button:nth-child(2)').getAttribute('aria-current') === 'true', null, { timeout: 15000 });
-  await p.evaluate(() => document.querySelector('#vue .panneau:last-of-type').scrollIntoView());
+  await p.evaluate(() => [...document.querySelectorAll('#vue .panneau')].pop().scrollIntoView());
   p = await env.page();
   await p.waitForTimeout(6000);
   assert.equal(await p.getAttribute('#vue .carrousel .points button >> nth=0', 'aria-current'), 'true');
