@@ -40,7 +40,6 @@ const REGLES: [string, string][] = [
   ['.btn.pri', 'teinte'],
   ['.ct .cp', 'bouton'],
   ['.btn', 'bouton'],
-  ['.tools', 'groupe'],
   ['.nav-in', 'groupe'],
   ['.nav-search', 'bouton'],
   ['.piste-fleche', 'bouton'],
@@ -52,7 +51,6 @@ const REGLES: [string, string][] = [
   ['#ficheFermer', 'bouton'],
   ['.carte:not(.diapo):not(.carte-resume)', 'carte'],
   ['.box', 'panneau'],
-  ['#toast', 'panneau'],
   ['#bandeauAdmin', 'panneau'],
 ]
 const TOUS = REGLES.map(([s]) => s).join(',')
@@ -65,7 +63,7 @@ const prevenir = () => { version++; abonnes.forEach((f) => f()) }
 const abonner = (f: () => void) => { abonnes.add(f); return () => abonnes.delete(f) }
 
 function profilDe(e: Element): string | null {
-  if (e.closest('[data-sans-verre]')) return null
+  if (e.closest('[data-sans-verre],[data-lg-ilot]')) return null
   for (const [s, p] of REGLES) if (e.matches(s)) return p
   return null
 }

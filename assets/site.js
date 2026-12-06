@@ -1,5 +1,6 @@
 /* Démarrage du site : thème, contenu, maintenance, en-tête, barre d'onglets et vues. */
 import { RM } from './mouvement.js';
+import { tournerTheme, monterOutils, toast as toastVerre } from './glass.js';
 import { chargerContenu, lireJeton, lirePortfolio, lireGalerie, appeler, ecrireJeton, effacerJeton, memoriserContenu } from './api.js';
 import { el } from './dom.js';
 import { ongletsVisibles, contactVisible, parties, couleurPartie, ongletPerso } from './model.js';
@@ -27,20 +28,30 @@ const enAttenteDrive = (onglet) => estDrive(onglet) && etat.drive[onglet] === un
 const sv = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const SOLEIL = sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>');
 const LUNE = sv('<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>');
+const ICONE_CONTACT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+function themeMemorise() { try { return localStorage.getItem('ab-theme'); } catch { return null; } }
+const themeSysteme = () => (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+/* choix du menu : clair, sombre ou automatique (rien de mémorisé : celui du système) */
+const choixTheme = () => themeMemorise() || 'auto';
+const outils = { contact: false, vue: null };
+function majOutils() {
+  const t = root.dataset.theme;
+  const p = { theme: choixTheme(), icone: t === 'dark' ? SOLEIL : LUNE, contact: outils.contact, iconeContact: ICONE_CONTACT, onTheme: choisirTheme, onContact: ouvrirContact };
+  if (outils.vue) outils.vue.maj(p); else outils.vue = monterOutils($('outils'), p);
+}
 function appliquerTheme(t) {
   root.dataset.theme = t;
-  $('themeBtn').innerHTML = t === 'dark' ? SOLEIL : LUNE;
   $('metaTheme').content = t === 'dark' ? '#0d0d0d' : '#f5f5f7';
+  majOutils();
 }
-function themeMemorise() { try { return localStorage.getItem('ab-theme'); } catch { return null; } }
+/* Menu du thème : la page change derrière une bande de couleur (Sweep de Liquid Glass UI) */
+function choisirTheme(choix, bouton) {
+  try { if (choix === 'auto') localStorage.removeItem('ab-theme'); else localStorage.setItem('ab-theme', choix); } catch { /* navigation privée */ }
+  const t = choix === 'auto' ? themeSysteme() : choix;
+  if (t === root.dataset.theme) { majOutils(); return; }
+  tournerTheme(RM ? null : bouton, () => { appliquerTheme(t); const s = $('themeBtn') && $('themeBtn').querySelector('svg'); if (s && !RM) { $('themeBtn').classList.add('tourne'); s.addEventListener('animationend', () => $('themeBtn').classList.remove('tourne'), { once: true }); } });
+}
 appliquerTheme(root.dataset.theme || 'dark');
-$('themeBtn').addEventListener('animationend', () => $('themeBtn').classList.remove('tourne'));
-$('themeBtn').addEventListener('click', () => {
-  if (!RM) $('themeBtn').classList.add('tourne');
-  const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('ab-theme', t); } catch { /* navigation privée */ }
-  appliquerTheme(t);
-});
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => { if (!themeMemorise()) appliquerTheme(e.matches ? 'light' : 'dark'); });
 
 /* ---------- Reflet sous la souris ou le doigt ---------- */
@@ -55,15 +66,8 @@ export function reflet(racine = document) {
   });
 }
 
-/* ---------- Message éphémère ---------- */
-let minuteurToast = 0;
-export function toast(message) {
-  const t = $('toast');
-  t.textContent = message;
-  t.classList.add('show');
-  clearTimeout(minuteurToast);
-  minuteurToast = setTimeout(() => t.classList.remove('show'), 2200);
-}
+/* ---------- Message éphémère : toast de Liquid Glass UI ---------- */
+export function toast(message, options) { toastVerre(message, options); }
 
 /* ---------- En-tête, médias, maintenance, barre ---------- */
 function appliquer(c) {
@@ -82,7 +86,8 @@ function appliquer(c) {
   }
   $('nomSite').textContent = String(c.site.nom).trim();
   $('logo').src = logo;
-  $('contactBtn').hidden = !contactVisible(c);
+  outils.contact = contactVisible(c);
+  majOutils();
   if (c.medias.favicon && c.medias.favicon.url) $('favicon').href = c.medias.favicon.url;
   const onglets = ongletsVisibles(c);
   /* onglets créés par Amar : nom, icône et couleur choisis dans l'admin */
@@ -254,10 +259,10 @@ function synchroniser() {
 addEventListener('popstate', synchroniser);
 addEventListener('hashchange', synchroniser);
 
-$('contactBtn').addEventListener('click', () => {
+function ouvrirContact() {
   if (location.hash !== '#contact') history.pushState(null, '', '#contact');
   afficher();
-});
+}
 
 /* ---------- Visionneuse des images du portfolio ---------- */
 const lb = { liste: [], i: 0, retour: null };

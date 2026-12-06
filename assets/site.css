@@ -773,8 +773,8 @@ body.edition .vt > .sous-titre:empty::before{content:attr(data-vide);opacity:.6;
 [data-verre=bouton][data-glass-tone=dark],[data-verre=groupe][data-glass-tone=dark]>button{color:#fff}
 [data-verre=bouton][data-glass-tone=light],[data-verre=groupe][data-glass-tone=light]>button{color:#171717}
 /* barre d'outils, flèches et points du carrousel : GlassButtonGroup et GlassButton icône seule (44 px) */
-.tools{height:48px;padding:0 4px;gap:0}.tb{width:44px;height:44px}
-@media(min-width:1024px) and (min-height:600px){.tools{height:48px}.tb{width:44px;height:44px}}
+/* en-tête : le groupe du kit (GlassButtonGroup), boutons de 44 px */
+.outils{pointer-events:auto}.outils .tools{height:auto;padding:4px;gap:0}
 .piste-fleche{width:44px;height:44px;background:var(--lg-btn);border:1px solid var(--lg-btn-line)}
 /* les points sont dans .points-verre (le verre), pour que le canvas du verre ne compte pas parmi les points */
 .points-verre{display:flex;align-items:center;border-radius:999px;background:var(--lg-btn);border:1px solid var(--lg-btn-line)}
@@ -797,3 +797,7 @@ body.edition .vt > .sous-titre:empty::before{content:attr(data-vide);opacity:.6;
 /* feuille, recherche, message : coins du kit */
 .fiche-feuille{border-radius:28px 28px 0 0}
 .rech-in{border-radius:28px}
+/* le verre relit les couleurs CSS de l'hôte quand le thème change : sans transition de couleur, il lit la nouvelle tout de suite */
+[data-verre]{transition-property:transform,translate,scale,opacity!important}
+/* idem pour le fond de la page, sur lequel le verre clair choisit sa teinte (le Sweep anime déjà le changement) */
+body{transition:none}

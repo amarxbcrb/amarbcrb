@@ -1,0 +1,7 @@
+/* Styles des composants Liquid Glass UI : Tailwind CSS v4, sans « preflight » (le site a sa propre base).
+   Utilitaires hors calque : la base du site (* { padding: 0 }) est hors calque elle aussi et l'emporterait. */
+@import "tailwindcss/theme.css" layer(theme);
+@tailwind utilities;
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@source "./liquid-glass";
+@source "./";
