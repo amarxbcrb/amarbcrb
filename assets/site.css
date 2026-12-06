@@ -1171,7 +1171,12 @@ body.edition :is(.v-portfolio .rangee,.grille-fichiers) .carte-fichier>.doc-acti
 .anime-icone.anime-vu :is(path,circle,rect,line,polyline){stroke-dashoffset:0}
 /* au survol : l'icône rebondit */
 @keyframes icone-bond{30%{scale:1.18;rotate:-8deg}60%{scale:.94;rotate:4deg}}
-@media(hover:hover){.etape-pro:hover .pro-ico svg,.carte-engagement:hover .eng-ico svg,.ouvert-tuile:hover .ouvert-ico svg,.nav-search:hover svg,.tools button:hover svg{animation:icone-bond .55s cubic-bezier(.34,1.45,.64,1)}}
+@media(hover:hover){:root:not(.calme) :is(.etape-pro:hover .pro-ico svg,.carte-engagement:hover .eng-ico svg,.ouvert-tuile:hover .ouvert-ico svg,.nav-search:hover svg,.tools button:hover svg){animation:icone-bond .55s cubic-bezier(.34,1.45,.64,1)}}
 /* onglet choisi dans la barre : son icône fait un petit saut */
 @keyframes icone-saut{40%{translate:0 -4px;scale:1.12}}
-.nav [aria-current=page] svg,.nav [aria-selected=true] svg{animation:icone-saut .45s cubic-bezier(.34,1.45,.64,1)}
+:root:not(.calme) .nav [aria-current=page] svg{animation:icone-saut .45s cubic-bezier(.34,1.45,.64,1)}
+
+/* mode Modifier : toutes les œuvres visibles (celles qu'on vient d'envoyer aussi) */
+body.edition .v-portfolio .rangee .piste>.carte-fichier{display:block!important}
+.carte-edition>.carte-fichier{width:100%;flex:1 1 auto}
+:is(.v-portfolio .rangee,.grille-fichiers) .carte-edition{display:block;position:relative;min-width:0}
