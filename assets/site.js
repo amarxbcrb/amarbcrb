@@ -194,7 +194,7 @@ function dessinerPage(base, anim) {
     if (y) requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })));
   };
   const nouvelle = !avant || format(avant) !== k;
-  const dessiner = () => { rendreVue(vue, etat.contenu, base, etat.drive[base.onglet]); reflet(vue); apparitions(vue); if (nouvelle) texteEntre(vue); reglerFleches(vue); defiler(); };
+  const dessiner = () => { rendreVue(vue, etat.contenu, base, etat.drive[base.onglet]); reflet(vue); apparitions(vue); if (nouvelle) texteEntre(vue); reglerFleches(vue); suivreProfil(vue); defiler(); };
   if (!anim || RM || !avant || !vue.animate) { dessiner(); return; }
   const ordre = ongletsVisibles(etat.contenu);
   const sens = ordre.indexOf(base.onglet) >= ordre.indexOf(avant.onglet) ? 1 : -1;
@@ -425,6 +425,17 @@ function ouvrirConnexion() {
   });
   ouvrirFiche({ titre: 'Connexion', corps: form });
   champ.focus();
+}
+
+/* Accueil : la photo et le nom de l'en-tête s'effacent tant que le profil (photo + nom) est à l'écran, pas de doublon */
+let vigieProfil = null;
+function suivreProfil(vue) {
+  if (vigieProfil) vigieProfil.disconnect();
+  const cible = vue.querySelector('.accueil .salut');
+  document.documentElement.toggleAttribute('data-profil', !!cible);
+  if (!cible || !('IntersectionObserver' in window)) return;
+  vigieProfil = new IntersectionObserver(([e]) => document.documentElement.toggleAttribute('data-profil', e.isIntersecting), { rootMargin: '-64px 0px 0px 0px' });
+  vigieProfil.observe(cible);
 }
 
 /* appui long sur le nom (souris, doigt, ou Entrée maintenue) ; un toucher court garde le lien vers l'Accueil */

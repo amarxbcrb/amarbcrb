@@ -124,7 +124,8 @@ function demarrer() {
   boite.id = 'lg-racine'
   boite.hidden = true
   document.body.append(boite)
-  createRoot(boite).render(<Racine />)
+  const racine = createRoot(boite)
+  racine.render(<Racine />)
   examiner(document.body)
   prevenir()
   let attente = 0
@@ -140,6 +141,37 @@ function demarrer() {
     attente = requestAnimationFrame(() => { nettoyer(); prevenir() })
   })
   mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] })
+  /* garde-fou : si l'appareil n'arrive pas à suivre (trop d'images lentes), le verre WebGL s'arrête et le site
+     passe en mode léger, retenu pour les visites suivantes */
+  surveiller(() => {
+    mo.disconnect()
+    racine.unmount()
+    boite.remove()
+    html.classList.remove('lg-on')
+    html.classList.add('leger')
+    try { localStorage.setItem('ab-leger', '1') } catch { /* stockage refusé */ }
+  })
+}
+
+function surveiller(arreter: () => void) {
+  if (navigator.webdriver && !(window as unknown as { __mesurerFps?: boolean }).__mesurerFps) return
+  /* on mesure pendant les défilements (au repos tout est fluide) : 90 images ou 2,5 s de défilement suffisent */
+  let avant = 0, total = 0, duree = 0, lentes = 0, bouge = 0, boucle = 0
+  const image = (t: number) => {
+    boucle = 0
+    if (avant && t - avant < 1000) { total++; duree += t - avant; if (t - avant > 34) lentes++ }
+    avant = t
+    if (total >= 90 || duree >= 2500) {
+      removeEventListener('scroll', defile, true)
+      /* moins de 25 images par seconde en moyenne, ou plus de la moitié des images en retard */
+      if (total / (duree / 1000) < 25 || lentes / total > 0.5) arreter()
+      return
+    }
+    if (performance.now() - bouge < 200) boucle = requestAnimationFrame(image)
+    else avant = 0
+  }
+  const defile = () => { bouge = performance.now(); if (!boucle) boucle = requestAnimationFrame(image) }
+  addEventListener('scroll', defile, { capture: true, passive: true })
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer, { once: true })

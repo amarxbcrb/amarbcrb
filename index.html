@@ -61,8 +61,10 @@ document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: li
 /* animations : Windows les coupe souvent pour tout l'ordinateur sans que la personne l'ait choisi pour ce site,
    on les garde donc ; seuls les tests automatiques qui demandent « mouvement réduit » les coupent (classe calme) */
 if(navigator.webdriver&&matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('calme');
-/* téléphone peu puissant (4 cœurs ou 4 Go au plus) : animations sans flou ni verre dépoli, plus légères à dessiner */
-if(matchMedia('(pointer: coarse)').matches&&((navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4))document.documentElement.classList.add('leger');
+/* appareil peu puissant (téléphone à 6 cœurs ou 4 Go au plus, économiseur de données, ou trop lent la dernière fois) :
+   pas de verre WebGL, animations sans flou ni verre dépoli, plus légères à dessiner */
+(function(){var n=navigator,l=false;try{l=localStorage.getItem('ab-leger')==='1'}catch(e){}
+if(l||(n.connection&&n.connection.saveData)||(matchMedia('(pointer: coarse)').matches&&((n.hardwareConcurrency||8)<=6||(n.deviceMemory||8)<=4)))document.documentElement.classList.add('leger')})();
 </script>
 <link rel="stylesheet" href="/assets/glass.css">
 <link rel="stylesheet" href="/assets/site.css">
