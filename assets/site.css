@@ -1047,3 +1047,7 @@ html[data-profil] .top::before{opacity:0}
 .couv-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
 .couv-fond:has(.couv-media)::before{display:none}
 .couv-fond:has(.couv-media)::after{background:linear-gradient(oklch(0 0 0 / .22),transparent 38%,color-mix(in srgb,var(--bg) 30%,transparent))}
+/* icônes : un seul style (traits fins façon Lucide), sans fond coloré, dans un cadre neutre fin */
+.pro-ico,.eng-ico,.ouvert-ico,.ct-ico{background:none!important;color:var(--tx);box-shadow:inset 0 0 0 1px var(--line2)}
+.pro-ico svg,.eng-ico svg,.ouvert-ico svg{stroke-width:1.6}
+.ct-ico svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
