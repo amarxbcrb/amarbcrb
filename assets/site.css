@@ -1221,3 +1221,35 @@ li.etape:first-child::before{top:28px}li.etape:last-child::before{bottom:calc(10
 .frise li.etape::before{bottom:-12px}
 .frise li.etape:last-child::before{bottom:calc(100% - 30px)}
 .frise li.etape:first-child::before{top:30px}
+
+/* ===== Frise animée : une seule ligne qui se trace au défilement, points qui s'allument un par un ===== */
+.frise{position:relative}
+.frise li.etape::before{display:none}
+.frise::before,.frise::after{content:"";position:absolute;left:15px;top:30px;bottom:30px;width:3px;border-radius:3px;pointer-events:none}
+.frise::before{background:color-mix(in srgb,var(--pc,var(--c-blue)) 18%,transparent)}
+.frise::after{background:linear-gradient(var(--pc,var(--c-blue)),color-mix(in srgb,var(--pc,var(--c-blue)) 55%,transparent));transform-origin:top;box-shadow:0 0 12px color-mix(in srgb,var(--pc,var(--c-blue)) 45%,transparent)}
+.frise:has(> li:only-child)::before,.frise:has(> li:only-child)::after{display:none}
+.frise .point{animation:none!important;transition:none}
+.frise .point::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--pc);opacity:0;pointer-events:none}
+:root:not(.calme){
+@supports(animation-timeline:view()){
+.frise::after{animation:trait linear both;animation-timeline:view();animation-range:entry 35% cover 75%}
+}
+body:not(.edition) .frise li.anime-frise:not(.anime-vu) .point{scale:0}
+.frise li.anime-frise.anime-vu .point{animation:point-bond .55s cubic-bezier(.34,1.56,.64,1) both!important}
+.frise li.anime-frise.anime-vu .point::after{animation:point-onde .9s cubic-bezier(.2,0,0,1) .2s 1 both}
+}
+@keyframes point-bond{0%{scale:0}60%{scale:1.25}100%{scale:1}}
+@keyframes point-onde{0%{opacity:.8;scale:1}100%{opacity:0;scale:2.2}}
+
+/* ===== Changement d'onglet : la page part en fondu, la nouvelle glisse et se pose (court, sans flou) ===== */
+::view-transition-old(vue){animation:onglet-part .16s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(vue){animation:onglet-vient .34s cubic-bezier(.2,.8,.2,1) both}
+:root[data-sens=arriere]::view-transition-old(vue){animation-name:onglet-part-d}
+:root[data-sens=arriere]::view-transition-new(vue){animation-name:onglet-vient-d}
+@keyframes onglet-part{to{opacity:0;transform:translateX(-14px) scale(.99)}}
+@keyframes onglet-part-d{to{opacity:0;transform:translateX(14px) scale(.99)}}
+@keyframes onglet-vient{from{opacity:0;transform:translateX(22px) scale(.985)}}
+@keyframes onglet-vient-d{from{opacity:0;transform:translateX(-22px) scale(.985)}}
+:root.leger::view-transition-old(vue){animation-name:onglet-part}:root.leger::view-transition-new(vue){animation-name:onglet-vient}
+:root.leger[data-sens=arriere]::view-transition-old(vue){animation-name:onglet-part-d}:root.leger[data-sens=arriere]::view-transition-new(vue){animation-name:onglet-vient-d}

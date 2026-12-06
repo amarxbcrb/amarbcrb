@@ -34,6 +34,13 @@ export function animerTextes(racine) {
     h.classList.add('anime-texte');
     vigie.observe(h);
   });
+  /* frise : chaque point s'allume (petit bond et onde) quand son étape arrive à l'écran */
+  racine.querySelectorAll('.frise li.etape').forEach((li) => {
+    if (li.dataset.anime) return;
+    li.dataset.anime = '1';
+    li.classList.add('anime-frise');
+    vigie.observe(li);
+  });
   racine.querySelectorAll(ICONES).forEach((i) => {
     if (i.dataset.anime) return;
     i.dataset.anime = '1';
