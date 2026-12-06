@@ -44,7 +44,7 @@ export function corpsContact(c) {
     lienSur(k.linkedin) && el('li', { class: 'row ligne-contact' }, el('span', { class: 'ct-ligne' }, el('i', { class: 'ct-ico ct-ico-linkedin', html: LOGO_LINKEDIN }), el('span', { class: 't' }, el('b', {}, 'LinkedIn'), el('small', {}, k.linkedin.replace(/^https?:\/\/(www\.)?/, '')))),
       el('span', { class: 'cps' }, boutonCopier(k.linkedin, 'Copier', 'Copier le lien LinkedIn'),
         el('a', { class: 'cp', href: k.linkedin, target: '_blank', rel: 'noopener', html: ICONES_CT.ouvrir + 'Ouvrir' }))),
-    ...visibles(k.autres).filter((x) => lienSur(x.url)).map((x) => el('li', { 'data-element': `contact.autres#${x.id}` }, el('a', { class: 'row', href: x.url, target: '_blank', rel: 'noopener' },
+    ...visibles(k.autres).filter((x) => lienSur(x.url) && !/biostudy/i.test(`${x.label} ${x.url}`)).map((x) => el('li', { 'data-element': `contact.autres#${x.id}` }, el('a', { class: 'row', href: x.url, target: '_blank', rel: 'noopener' },
       el('span', { class: 't' }, el('b', {}, x.label), el('small', {}, domaine(x.url))), el('i', { html: CHEVRON })))),
   ].filter(Boolean);
   const ouvert = visibles(k.ouvertA);
@@ -56,8 +56,17 @@ export function corpsContact(c) {
     el('ul', { class: 'box rows', 'data-element': 'contact', 'data-liste': 'contact.autres' }, lignes),
     cv ? el('a', { class: 'btn pri ct-cv', href: cv, download: c.medias.cv.nom || 'CV.pdf', target: '_blank', rel: 'noopener' }, 'Télécharger mon CV') : null,
     ouvert.length ? el('h3', { class: 'ct-titre' }, 'Ouvert à') : null,
-    el('ul', { class: 'box rows', 'data-liste': 'contact.ouvertA' }, ouvert.map((x) => el('li', { class: 'row', 'data-element': `contact.ouvertA#${x.id}` }, el('span', { class: 't' }, el('b', {}, x.titre), x.detail ? el('small', {}, x.detail) : null)))));
+    /* « Ouvert à » : une tuile par sujet, avec son icône (stage, graphisme, vidéo…) */
+    el('ul', { class: 'ouvert-a', 'data-liste': 'contact.ouvertA' }, ouvert.map((x) => el('li', { class: 'ouvert-tuile', 'data-element': `contact.ouvertA#${x.id}` },
+      el('i', { class: 'ouvert-ico', html: iconeOuvert(x.titre) }), el('span', { class: 't' }, el('b', {}, x.titre), x.detail ? el('small', {}, x.detail) : null)))));
 }
+
+const ICONES_OUVERT = [
+  [/stage|labo|emploi|alternance/i, '<path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/>'],
+  [/graph|design|logo|affiche/i, '<path d="m12 19 7-7 3 3-7 7-3-3Z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5Z"/><path d="m2 2 7.6 7.6"/><circle cx="11" cy="11" r="2"/>'],
+  [/vid[ée]o|montage/i, '<rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/>'],
+];
+const iconeOuvert = (titre) => `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONES_OUVERT.find(([r]) => r.test(titre || '')) || [0, '<path d="M20 6 9 17l-5-5"/>'])[1]}</svg>`;
 
 /* pictogramme de la nature d'un lien */
 const TRACES = {
@@ -74,6 +83,15 @@ const icone = (type) => `<svg class="type-icone" viewBox="0 0 24 24" aria-hidden
 export const iconeType = icone;
 
 const DATEES = ['formation', 'experience', 'engagement'];
+/* engagement : icône tirée du rôle (secrétariat, présidence, trésorerie, bénévolat), sinon un groupe */
+const ICONES_ENGAGEMENT = [
+  [/secr/i, '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'],
+  [/pr[ée]sid|fondat|respons/i, '<path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9Z"/>'],
+  [/tr[ée]sor/i, '<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/>'],
+  [/b[ée]n[ée]vol|aide|soutien/i, '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/>'],
+];
+const GROUPE = '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>';
+const iconeEngagement = (titre) => `<svg viewBox="0 0 24 24" aria-hidden="true">${(ICONES_ENGAGEMENT.find(([r]) => r.test(titre || '')) || [0, GROUPE])[1]}</svg>`;
 /* fichiers : famille (couleur, pictogramme, libellé) tirée de l'extension, sinon du type MIME.
    Pictogrammes dessinés sur une grille de 24 (zone x 7-17, y 9-20), posés en blanc sur l'icône plate. */
 const extension = (nom) => ((/\.([a-z0-9]{1,8})$/i.exec(String(nom)) || [])[1] || '').toLowerCase();
@@ -266,6 +284,16 @@ function carteBrute(x, { onglet, partie, c, indice = 0 }) {
       lienSur(x.lien) ? el('a', { class: 'vignette-ouvrir', href: x.lien, target: '_blank', rel: 'noopener', 'data-voir': '', 'aria-label': `Aperçu de ${x.nom}` })
         : el('button', { class: 'vignette-ouvrir', type: 'button', 'data-voir': '', 'aria-label': `Aperçu de ${x.nom}` }),
       actionsFichier(x));
+  }
+  if (partie === 'engagement') {
+    /* engagement : pastille d'icône selon le rôle, rôle, association puis ville, période et ce que j'y fais */
+    const [asso, ...ville] = String(x.lieu || '').split(/,\s*/);
+    return el('a', { class: 'carte carte-texte carte-engagement', href: fiche, style },
+      el('span', { class: 'eng-tete' }, el('span', { class: 'eng-ico', html: iconeEngagement(x.titre) }),
+        x.enCours ? el('span', { class: 'en-cours' }, 'En cours') : null),
+      el('b', {}, x.titre), asso ? el('span', { class: 'eng-asso' }, asso) : null,
+      el('span', { class: 'eng-meta' }, [periode(x), ville.join(', ')].filter(Boolean).join(' · ') || ' '),
+      x.description ? el('p', { class: 'eng-texte' }, x.description) : null);
   }
   if (DATEES.includes(partie)) {
     return el('a', { class: 'carte carte-texte', href: fiche, style },

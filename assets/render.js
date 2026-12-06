@@ -9,6 +9,8 @@ import { monterAccordeon, monterPopoverContact, monterOnglets, toast } from './g
 import { carte, carteDomaine, typeDominant, iconeType, mediaLien } from './cartes.js';
 import { carrousel } from './carrousel.js';
 import { visuel, urlMedia } from './media.js';
+import { drapeauLangue } from './model.js';
+import { drapeauSvg } from './drapeaux.js';
 
 
 const TITRES = { accueil: 'Accueil', parcours: 'Parcours', portfolio: 'Portfolio', liens: 'Plus' };
@@ -72,7 +74,7 @@ function rangeeFrise({ titre, href, items, partie, indice, couleur, editTitre = 
 function vueAccueil(c) {
   const a = c.accueil;
   const visibles = (l) => l.filter((x) => x.visible !== false);
-  const reperes = visibles(a.reperes), domaines = visibles(a.domaines);
+  const domaines = visibles(a.domaines);
   const projet = a.projetPhare && c.liens.items.find((x) => x.id === a.projetPhare && x.visible !== false);
   const onglets = ongletsVisibles(c);
   const diapos = [
@@ -112,24 +114,63 @@ function vueAccueil(c) {
     [vis(c.liens.items).filter((x) => x.categorie === 'projets').length, 'projet'],
     [vis(c.parcours.langues).length, 'langue'],
   ].filter(([n]) => n > 0);
+  const enCours = (c.parcours.formation || []).find((x) => x.visible !== false && x.enCours);
+  const titrePro = enCours ? [enCours.titre, enCours.lieu].filter(Boolean).join(' · ') : '';
   const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
   return el('section', { class: 'vt accueil' },
     el('div', { class: 'profil-couv', 'aria-hidden': 'true', style: photo ? `--photo:url("${String(photo).replace(/["\\\n\r]/g, encodeURIComponent)}")` : null },
       el('span', { class: 'couv-fond' }),
       photo ? el('img', { class: 'profil-avatar', src: photo, alt: '', width: 120, height: 120, fetchpriority: 'high' }) : null),
-    el('h1', { class: 'salut', 'data-edit': 'accueil.salutation', 'data-repli': a.salutation ? null : c.site.nom }, a.salutation || c.site.nom),
+    /* nom complet, puis le titre (formation en cours), comme sur un profil de réseau professionnel */
+    el('h1', { class: 'salut' }, c.site.nom),
+    titrePro ? el('p', { class: 'profil-titre' }, titrePro) : null,
     el('div', { class: 'profil-infos' },
       chiffres.length ? el('p', { class: 'profil-chiffres' }, chiffres.map(([n, mot]) => el('span', {}, pluriel(n, mot)))) : null,
       c.site.surtitre ? el('span', { class: 'profil-lieu', html: PIN }, c.site.surtitre) : null),
-    a.intro ? el('p', { class: 'intro', 'data-edit': 'accueil.intro', 'data-multiligne': '' }, a.intro) : null,
     actions.length ? el('div', { class: 'acts' }, actions) : null,
+    a.intro ? panneau('À propos', null, el('p', { class: 'intro', 'data-edit': 'accueil.intro', 'data-multiligne': '' }, a.intro), 'apropos') : null,
+    diapos.length ? el('h2', { class: 'titre-section' }, 'À la une') : null,
     diapos.length ? carrousel(diapos) : null,
-    reperes.length ? el('ul', { class: 'reperes', 'data-liste': 'accueil.reperes' }, reperes.map((x) => el('li', { 'data-element': `accueil.reperes#${x.id}`, class: urlMedia(x.image) ? 'avec-image' : null },
-      urlMedia(x.image) ? visuel(x.image, { classe: 'visuel repere-visuel' }) : null,
-      el('div', { class: 'repere-texte' }, el('b', {}, x.valeur), el('span', {}, x.libelle)),
-      lienSur(x.lien) || /^#/.test(x.lien || '') ? el('a', { class: 'btn repere-btn', href: x.lien, target: lienSur(x.lien) ? '_blank' : null, rel: lienSur(x.lien) ? 'noopener' : null }, x.bouton || 'Voir') : null))) : null,
+    sectionsParcours(c, onglets.includes('parcours')),
     rangees);
 }
+
+/* panneau façon profil pro : titre, lien « Tout voir », contenu */
+function panneau(titre, href, contenu, classe = '') {
+  return el('section', { class: `panneau ${classe}`.trim() },
+    el('div', { class: 'panneau-tete' }, el('h2', {}, titre), href ? el('a', { class: 'voir', href, 'aria-label': `Tout voir : ${titre}`, html: `Tout voir${ICONES.suite}` }) : null),
+    contenu);
+}
+const PICTOS = {
+  experience: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>',
+  formation: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>',
+  competences: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21h11.6a2 2 0 0 0 1.7-2.5L14 9V3"/><path d="M7 15h10"/></svg>',
+};
+/* Accueil : Expérience, Formation (2 dernières), Compétences et Langues en pastilles, tirées du Parcours */
+function sectionsParcours(c, visible) {
+  if (!visible) return null;
+  const liste = parties(c, 'parcours');
+  const partie = (id) => (liste.find((p) => p.id === id) || { items: [] }).items;
+  const lien = (sous) => format({ onglet: 'parcours', sous });
+  const etapes = (id) => partie(id).slice(0, 2).map((x) => el('li', {},
+    el('a', { class: 'etape-pro', href: format({ onglet: 'parcours', sous: id, element: x.id }) },
+      el('span', { class: `pro-ico pro-${id}`, html: PICTOS[id] }),
+      el('span', { class: 'pro-t' }, el('b', {}, x.titre), x.lieu ? el('span', {}, x.lieu) : null,
+        el('small', {}, [periode(x), x.enCours ? 'En cours' : ''].filter(Boolean).join(' · '))))));
+  const comp = partie('competences'), langues = partie('langues');
+  return [
+    partie('experience').length ? panneau('Expérience', lien('experience'), el('ul', { class: 'liste-pro' }, etapes('experience'))) : null,
+    partie('formation').length ? panneau('Formation', lien('formation'), el('ul', { class: 'liste-pro' }, etapes('formation'))) : null,
+    comp.length ? panneau('Compétences', lien('competences'), el('ul', { class: 'pastilles' }, comp.slice(0, 8).map((x) =>
+      el('li', {}, el('a', { href: format({ onglet: 'parcours', sous: 'competences', element: x.id }) }, x.domaine))))) : null,
+    langues.length ? panneau('Langues', null, el('ul', { class: 'pastilles' }, langues.map((x) => {
+      const code = drapeauLangue(x);
+      return el('li', { class: 'pastille-langue' }, code ? el('span', { class: 'drapeau', 'aria-hidden': 'true', html: drapeauSvg(code) }) : null,
+        el('span', {}, el('b', {}, x.langue), x.niveau ? el('small', {}, x.niveau) : null));
+    }))) : null,
+  ].filter(Boolean);
+}
+
 
 
 /* ---------- Profil (en tête de Parcours) ---------- */

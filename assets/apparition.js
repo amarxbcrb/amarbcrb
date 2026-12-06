@@ -2,7 +2,7 @@
    les blocs glissent du côté en se défloutant quand ils entrent à l'écran. */
 import { RM } from './mouvement.js';
 const CSS_SUFFIT = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timeline: view()');
-const SELECTEUR = '.rangee, .profil, .reperes, .carrousel, .grille > *';
+const SELECTEUR = '.rangee, .profil, .reperes, .carrousel, .grille > *, .panneau, .titre-section';
 
 const temoin = !RM && !CSS_SUFFIT && 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add('vu'); temoin.unobserve(e.target); }

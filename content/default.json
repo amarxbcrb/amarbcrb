@@ -77,7 +77,7 @@
   "perso": []
  },
  "accueil": {
-  "salutation": "Bonjour, je suis Amar",
+  "salutation": "Amar Bouchareb",
   "intro": "Étudiant en Master 1 de microbiologie à l'Université Claude Bernard Lyon 1. L'an prochain, je vise le M2 MAABE ou MMPEM. Je fais aussi du design depuis six ans, et j'ai créé BioStudy, un site pour apprendre la biologie.",
   "reperes": [
    {
@@ -248,18 +248,18 @@
   "engagement": [
    {
     "id": "g1",
-    "titre": "Secrétaire Général",
+    "titre": "Secrétaire général",
     "lieu": "Association EMF, Clermont-Ferrand",
     "debut": "2023-12",
     "fin": null,
     "enCours": true,
-    "description": "Auparavant Adjoint au Secrétaire Général.",
+    "description": "Élu au bureau après un premier mandat de secrétaire général adjoint.",
     "visible": true
    },
    {
     "id": "g2",
-    "titre": "Adjoint au Secrétaire Général",
-    "lieu": "Association Horizons de Djurdjura, Tizi-Ouzou",
+    "titre": "Secrétaire général adjoint",
+    "lieu": "Association Horizons du Djurdjura, Tizi-Ouzou",
     "debut": "",
     "fin": null,
     "enCours": false,

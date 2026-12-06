@@ -954,3 +954,92 @@ html.leger .glass,html.leger .nav-in.glass,html.leger .nav-search.glass{backgrou
 html.leger #recherche{background:color-mix(in srgb,var(--bg) 92%,transparent)}
 html.leger .couv-fond::before{filter:none;inset:0;opacity:.7}
 html.leger .carte,html.leger .box{box-shadow:none}
+
+/* ===== Accueil façon réseau professionnel ===== */
+/* couverture collée en haut de l'écran sur téléphone (plus de bande vide au-dessus de la photo) */
+@media(max-width:899px){
+  .vt.accueil{padding-top:0}
+  .profil-couv{margin-top:calc(-1 * (var(--top) + env(safe-area-inset-top)));height:calc(clamp(120px,32vw,190px) + var(--top) + env(safe-area-inset-top));border-radius:0 0 28px 28px}
+}
+.accueil>.salut{font-size:clamp(32px,8.4vw,46px)}
+.profil-titre{margin:8px auto 0;max-width:560px;text-align:center;font-size:16px;line-height:1.45;font-weight:500;color:var(--tx2);text-wrap:balance}
+@media(min-width:900px){.profil-titre{text-align:left;margin-left:212px}}
+/* en-tête sans voile clair tant que la couverture du profil est visible */
+html[data-profil] .top::before{opacity:0}
+.top::before{transition:opacity .3s var(--ease)}
+/* panneaux : cartes pleines, sans trait de séparation */
+.panneau{margin-top:16px;padding:20px 20px 22px;border-radius:26px;background:var(--sf);box-shadow:0 1px 2px rgba(0,0,0,.03),0 10px 30px -18px rgba(0,0,0,.18)}
+[data-theme=dark] .panneau{background:var(--sf);box-shadow:inset 0 0 0 .75px var(--line)}
+.accueil>.acts+.panneau,.accueil>.panneau.apropos{margin-top:28px}
+.panneau-tete{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.panneau-tete h2{font-family:var(--titre);font-size:22px;letter-spacing:-.02em}
+.panneau .voir{display:inline-flex;align-items:center;gap:2px;font-size:15px;font-weight:600;color:var(--lien)}
+.panneau .voir svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.accueil .panneau .intro{margin:0;max-width:none;text-align:left;font-size:16.5px;line-height:1.6}
+.titre-section{margin-top:clamp(36px,8vw,56px);margin-bottom:14px;font-family:var(--titre);font-size:24px;letter-spacing:-.02em}
+.accueil>.titre-section+.carrousel{margin-top:0}
+.accueil>.carrousel+.panneau{margin-top:28px}
+.liste-pro{list-style:none;display:grid;gap:4px}
+.etape-pro{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-radius:14px}
+.liste-pro li+li .etape-pro{padding-top:14px}
+.pro-ico{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.pro-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pro-experience{background:linear-gradient(160deg,#ffb340,#f07d00)}
+.pro-formation{background:linear-gradient(160deg,#4cc3ff,#0a84ff)}
+.pro-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pro-t b{font-size:16px;line-height:1.3}
+.pro-t span{font-size:14.5px;color:var(--tx)}
+.pro-t small{font-size:13.5px;color:var(--tx2);font-variant-numeric:tabular-nums}
+@media(hover:hover){.etape-pro:hover b{text-decoration:underline}}
+.pastilles{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.pastilles a,.pastille-langue{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;font-size:14.5px;font-weight:600;color:var(--tx);background:var(--fill);transition:background .2s}
+@media(hover:hover){.pastilles a:hover{background:var(--line2)}}
+.pastille-langue{padding-left:6px}
+.pastille-langue .drapeau{flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.pastille-langue .drapeau svg{width:100%;height:100%;display:block}
+.pastille-langue>span:last-child{display:flex;align-items:baseline;gap:6px}
+.pastille-langue small{font-size:12.5px;font-weight:500;color:var(--tx2)}
+@media(min-width:900px){.accueil{--pw:calc((100% - 16px)/2)}}
+
+/* ombres des cartes : la bande défilante leur laisse de la place (sinon l'ombre est coupée net, en trait droit) */
+.piste{padding-top:24px;padding-bottom:64px;margin-top:-20px;margin-bottom:-54px}
+
+/* portfolio : Voir et Télécharger de la même taille */
+.doc-actions{grid-template-columns:1fr 1fr}
+.doc-action.pri{padding-inline:2px}
+
+/* recherche : champ d'un bord à l'autre, la croix dans le champ */
+.rech-in{position:relative}
+.rech-in>.rech-fermer{position:absolute;top:4px;right:4px;width:40px;height:40px;z-index:5}
+.rech-verre input{padding-right:46px!important}
+
+/* engagement : pastille d'icône, rôle, association, période, texte */
+.carte-engagement{gap:4px}
+.eng-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.eng-ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#ff6b9a,#e0245e)}
+.eng-ico svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.carte-engagement .en-cours{margin:0}
+.carte-engagement b{font-size:16px;line-height:1.3}
+.eng-asso{font-size:14.5px;font-weight:600;color:var(--tx)}
+.eng-meta{font-size:13px;color:var(--tx2)}
+.eng-texte{margin-top:6px;font-size:14px;line-height:1.5;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* contact : « Ouvert à » en tuiles avec icône */
+.ouvert-a{list-style:none;display:grid;gap:8px}
+.ouvert-tuile{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:var(--fill)}
+.ouvert-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--tx);background:var(--sf)}
+.ouvert-ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ouvert-tuile .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ouvert-tuile small{font-size:13.5px;line-height:1.4;color:var(--tx2)}
+
+/* texte animé au défilement : titres et paragraphes montent et s'éclairent en entrant à l'écran */
+:root:not(.calme){
+@supports(animation-timeline:view()){
+.panneau,.titre-section{animation:apparait linear both;animation-timeline:view();animation-range:entry 0px entry 140px}
+.leger :is(.panneau,.titre-section){animation-name:apparait-leger}
+.panneau-tete h2,.panneau .intro,.liste-pro li,.pastilles li,.rangee-tete h2,.profil-titre,.vt>.sous-titre,.carte-engagement b,.eng-texte{animation:texte-eclaire linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+}
+}
+@keyframes texte-eclaire{from{opacity:.12;translate:0 14px}}
+@container (max-width:229px){.doc-action{font-size:11px;letter-spacing:-.01em}.doc-action span{overflow:visible;text-overflow:clip}}
+.carte-engagement b,.eng-asso{hyphens:none;-webkit-hyphens:none}
