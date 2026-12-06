@@ -16,7 +16,8 @@ export function monterBarreEdition({ onPublier, onAnnuler, onQuitter, onPartager
   const quitter = el('button', { type: 'button', class: 'tb', 'aria-label': 'Quitter l\'édition', html: FERMER });
   const conflit = el('div', { class: 'conflit-edition', hidden: true });
   /* « + Partager » : poster un lien comme sur Instagram ou Facebook (assets/edition/partager.js) */
-  const partager = el('button', { type: 'button', class: 'btn pri partager-btn', 'aria-label': 'Partager un lien' }, '+ Partager');
+  /* « + Publier » : ajouter un lien, un fichier, un élément… dans n'importe quel onglet, sans y aller (assets/edition/publier.js) */
+  const partager = el('button', { type: 'button', class: 'btn pri partager-btn', 'aria-label': 'Publier du contenu' }, '+ Publier');
   partager.addEventListener('click', onPartager);
   annuler.addEventListener('click', onAnnuler);
   quitter.addEventListener('click', onQuitter);

@@ -1,6 +1,6 @@
 /* Écrans de l'admin (allégé) : Médias, Visibilité et maintenance, Onglets. Le reste se modifie sur le site (appui long sur le nom).
    Formulaires qui lisent et modifient etat.contenu par chemin (« site.nom »). */
-import { SOUS_PARCOURS, nouvelId, periode, nomAffiche, ICONES_ONGLET, MAX_ONGLETS, ongletsVisibles } from '../assets/model.js';
+import { SOUS_PARCOURS, nouvelId, periode, nomAffiche, ICONES_ONGLET, MAX_ONGLETS, ongletsVisibles, idYoutube } from '../assets/model.js';
 import { appeler, lirePortfolio } from '../assets/api.js';
 import { reduireImage, enBase64 } from '../assets/images.js';
 import { el } from '../assets/dom.js';
@@ -205,9 +205,20 @@ function ecranMedias(racine, etat, modifier) {
   const identite = groupe('Identité', 'Ton nom, en haut de chaque page, et la ligne affichée dessous dans la fiche Contact.',
     f.champTexte('site.nom', 'Nom'), f.champTexte('site.surtitre', 'Sous le nom, dans la fiche Contact', { placeholder: 'Microbiologie · Lyon 1' }));
   /* couverture de l'Accueil : un fichier envoyé (image ou GIF, gardé tel quel) ou un lien (image, GIF, vidéo MP4/WebM) */
-  const champCouv = f.champTexte('site.couverture', 'Ou colle un lien', { placeholder: 'https://…', aide: 'Image, GIF ou vidéo (MP4, WebM). Vide : la photo de profil floutée.' });
+  const champCouv = f.champTexte('site.couverture', 'Ou colle un lien', { placeholder: 'https://…', aide: 'Image, GIF ou vidéo : lien .mp4/.webm, YouTube, Vimeo ou Google Drive (partagé à tous). Vide : la photo de profil floutée.' });
   const lienCouv = champCouv.querySelector('input');
-  const apercuCouv = el('img', { 'data-apercu': 'couverture', src: etat.contenu.site.couverture || null, alt: '', class: 'apercu-media apercu-couverture' });
+  /* aperçu : image, ou vidéo (fichier, YouTube, Vimeo) quand le lien en est une */
+  const apercuCouv = el('span', { 'data-apercu': 'couverture', class: 'apercu-couverture-boite' });
+  const montrerCouv = (u) => {
+    u = String(u || '').trim();
+    const yt = idYoutube(u), vimeo = /vimeo\.com\/(?:video\/)?(\d+)/.exec(u);
+    apercuCouv.replaceChildren(!u ? '' : yt ? el('img', { src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: '', class: 'apercu-media apercu-couverture' })
+      : vimeo ? el('iframe', { src: `https://player.vimeo.com/video/${vimeo[1]}?background=1&muted=1`, class: 'apercu-media apercu-couverture', title: 'Aperçu' })
+      : /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(u) ? el('video', { src: u, muted: true, loop: true, autoplay: true, playsinline: true, class: 'apercu-media apercu-couverture' })
+      : el('img', { src: u, alt: '', class: 'apercu-media apercu-couverture' }));
+  };
+  montrerCouv(etat.contenu.site.couverture);
+  lienCouv.addEventListener('input', () => montrerCouv(lienCouv.value));
   const fichierCouv = el('input', { type: 'file', accept: 'image/*', id: 'media-couverture' });
   const messageCouv = el('small', { class: 'aide', role: 'status' });
   fichierCouv.addEventListener('change', async () => {
@@ -221,7 +232,7 @@ function ecranMedias(racine, etat, modifier) {
       messageCouv.textContent = 'Envoi…';
       const r = await appeler('envoyerMedia', { emplacement: 'image', nom: fi.name, type: envoi.type, base64: envoi.base64 });
       modifier('site.couverture', r.url);
-      lienCouv.value = r.url; apercuCouv.src = r.url;
+      lienCouv.value = r.url; montrerCouv(r.url);
       messageCouv.textContent = 'Couverture envoyée. Pense à enregistrer.';
     } catch (err) {
       messageCouv.textContent = messageErreur(err);

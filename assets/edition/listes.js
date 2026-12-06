@@ -28,7 +28,7 @@ export function outilsListes(ctx) {
   }
 
   /* feuille de modification d'un élément (ou des coordonnées : cle « contact ») */
-  function modifier(cle, { nouveau = false, liste = null, element = null } = {}) {
+  function modifier(cle, { nouveau = false, liste = null, element = null, apres = null } = {}) {
     const objet = cle === 'contact';
     const { liste: l, id } = objet ? { liste: 'contact' } : cle ? decouper(cle) : { liste, id: null };
     const schema = schemaDe(liste || l);
@@ -59,6 +59,7 @@ export function outilsListes(ctx) {
         valide = true;
         fermerFiche({ silencieux: true });
         ctx.rendre();
+        if (apres) apres(cible);
         return {};
       },
       onAnnuler: () => {
@@ -75,12 +76,12 @@ export function outilsListes(ctx) {
   }
 
   /* categorie : rangée d'une catégorie de ressources où l'on a cliqué « + Ajouter » */
-  function ajouter(liste, categorie = '') {
+  function ajouter(liste, categorie = '', { apres = null } = {}) {
     const schema = schemaDe(liste);
     if (!schema) return;
     const element = { id: nouvelId(schema.prefixe), ...JSON.parse(JSON.stringify(schema.nouveau)), visible: true };
     if (liste === 'liens.items') { element.categorie = categorie || (ctx.contenu().liens.categories[0] || {}).id || ''; element.date = aujourdhui(); }
-    modifier(null, { nouveau: true, liste, element });
+    modifier(null, { nouveau: true, liste, element, apres });
   }
 
   function supprimer(cle) {

@@ -72,7 +72,7 @@ export function toast(message, options) { toastVerre(message, options); }
 /* ---------- En-tête, médias, maintenance, barre ---------- */
 function appliquer(c) {
   const enMaintenance = c.site.maintenance.active && !lireJeton();
-  const logo = (c.medias.logo && c.medias.logo.url) || '/favicon-512x512.png';
+  const logo = (c.medias.logo && c.medias.logo.url) || '/favicon-96x96.png';
   $('maintenance').hidden = !enMaintenance;
   ['shell', 'navHote'].forEach((id) => { $(id).hidden = enMaintenance; });
   document.querySelector('.top').hidden = enMaintenance;
@@ -365,6 +365,19 @@ const siteEdition = {
   apresPublication(c) { etat.publie = c; memoriserContenu(c.version, c); },
   quitter() { etat.edition = null; siteEdition.afficher(etat.publie); majPastille(); },
   reconnexion() { majPastille(); },
+  /* dossiers Drive d'un onglet (Portfolio ou galerie), pour « + Publier » : [{ id, titre }] */
+  async dossiersDrive(onglet) {
+    const d = await chargerDrive(onglet);
+    if (!d) return [];
+    const nom = (x) => String(x.nom || '').replace(/^\d+\s*-\s*/, '');
+    if (onglet === 'portfolio') {
+      const reg = etat.contenu.portfolio.dossiers || {};
+      const liste = (Array.isArray(d) ? d : []).map((x) => ({ id: x.id, titre: (reg[x.id] && reg[x.id].nom) || nom(x) }));
+      return d.racine ? [{ id: d.racine, titre: 'Portfolio (racine)' }, ...liste] : liste;
+    }
+    const perso = ongletPerso(etat.contenu, onglet) || {};
+    return [{ id: perso.dossierId, titre: perso.nom || 'Racine' }, ...(d.dossiers || []).map((x) => ({ id: x.id, titre: nom(x) }))].filter((x) => x.id);
+  },
   /* après une opération Drive (envoi, dossier, protection) : relit le dossier et redessine */
   async rechargerDrive(onglet) {
     delete etat.chargements[onglet];

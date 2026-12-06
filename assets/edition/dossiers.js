@@ -124,5 +124,5 @@ export function outilsDossiers(ctx) {
       });
     });
   }
-  return { cabler };
+  return { cabler, envoyer };
 }

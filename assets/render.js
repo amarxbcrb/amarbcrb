@@ -1,7 +1,7 @@
 /* Pages du site : Accueil, page de rangées d'un onglet, page « Voir tout » d'une partie.
    Tout texte venant du contenu passe par el() (assets/dom.js). */
 import { bords, suivreBords } from './bords.js';
-import { parties, contactVisible, couleurPartie, periode, ongletsVisibles, lienSur, ongletPerso } from './model.js';
+import { parties, contactVisible, couleurPartie, periode, ongletsVisibles, lienSur, ongletPerso, idYoutube } from './model.js';
 import { format } from './router.js';
 import { COULEURS } from './nav.js';
 import { el } from './dom.js';
@@ -135,17 +135,45 @@ function vueAccueil(c) {
     rangees);
 }
 
-/* photo de couverture choisie dans l'admin : image, GIF ou vidéo (lien Drive d'une image : sa vignette grand format) */
+/* photo de couverture choisie dans l'admin : image, GIF ou vidéo.
+   Vidéo acceptée sous toute forme de lien : fichier .mp4/.webm/.mov, YouTube (en fond, muet, en boucle),
+   Vimeo, Google Drive (vignette tout de suite, puis la vidéo si le fichier en est une),
+   ou tout autre lien sans extension (image d'abord, vidéo si l'image ne se charge pas). */
 function couverture(lien) {
-  const url = lienSur(lien) ? lien : null;
+  const url = lienSur(lien) ? String(lien).trim() : null;
   if (!url) return null;
-  if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)) {
-    const v = el('video', { class: 'couv-media', src: url, muted: true, loop: true, playsinline: true, autoplay: true, preload: 'auto', 'aria-hidden': 'true' });
-    v.muted = true; v.play?.().catch(() => {});
+  const video = (src, poster) => {
+    const v = el('video', { class: 'couv-media', src, muted: true, loop: true, playsinline: true, autoplay: true, preload: 'auto', poster: poster || null, 'aria-hidden': 'true' });
+    v.muted = true; v.defaultMuted = true; v.play?.().catch(() => {});
     return v;
+  };
+  if (/\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(url)) return video(url);
+  const yt = idYoutube(url);
+  if (yt) {
+    const box = el('span', { class: 'couv-media couv-cadre' },
+      el('img', { class: 'couv-media', src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: '', decoding: 'async', fetchpriority: 'high' }));
+    box.append(el('iframe', { class: 'couv-iframe', tabindex: '-1', title: 'Vidéo de couverture', allow: 'autoplay; encrypted-media', loading: 'eager', referrerpolicy: 'strict-origin-when-cross-origin',
+      src: `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&mute=1&loop=1&playlist=${yt}&controls=0&disablekb=1&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3` }));
+    return box;
   }
+  const vimeo = /vimeo\.com\/(?:video\/)?(\d+)/.exec(url);
+  if (vimeo) return el('span', { class: 'couv-media couv-cadre' }, el('iframe', { class: 'couv-iframe', tabindex: '-1', title: 'Vidéo de couverture', allow: 'autoplay',
+    src: `https://player.vimeo.com/video/${vimeo[1]}?background=1&autoplay=1&muted=1&loop=1` }));
   const drive = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/.exec(url);
-  return el('img', { class: 'couv-media', src: drive ? `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w2000` : url, alt: '', decoding: 'async', fetchpriority: 'high' });
+  if (drive) {
+    const img = el('img', { class: 'couv-media', src: `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w2000`, alt: '', decoding: 'async', fetchpriority: 'high' });
+    const box = el('span', { class: 'couv-media couv-cadre' }, img);
+    /* si le fichier Drive est une vidéo, elle remplace la vignette dès qu'elle joue ; sinon rien ne change */
+    const v = video(`https://drive.google.com/uc?export=download&id=${drive[1]}`);
+    v.classList.add('couv-attente');
+    v.addEventListener('playing', () => v.classList.remove('couv-attente'), { once: true });
+    v.addEventListener('error', () => v.remove(), { once: true });
+    box.append(v);
+    return box;
+  }
+  const img = el('img', { class: 'couv-media', src: url, alt: '', decoding: 'async', fetchpriority: 'high' });
+  if (!/\.(jpe?g|png|webp|gif|avif|svg)(\?|#|$)/i.test(url)) img.addEventListener('error', () => img.replaceWith(video(url)), { once: true });
+  return img;
 }
 
 /* panneau façon profil pro : titre, lien « Tout voir », contenu */

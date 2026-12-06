@@ -1258,3 +1258,29 @@ body:not(.edition) .frise li.anime-frise:not(.anime-vu) .point{scale:0}
 body.edition .ajout.ajout-tete{min-height:44px}
 /* légende blanche des tuiles : fond sombre sous l'image (lisible même avant le chargement) */
 :is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier{background-color:#111}
+/* couverture vidéo : YouTube, Vimeo, Drive (cadre qui remplit la bannière, sans clic) */
+.couv-cadre{display:block;overflow:hidden;pointer-events:none;container-type:size}
+.couv-iframe{position:absolute;top:50%;left:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;pointer-events:none}
+.couv-attente{opacity:0}
+.couv-cadre video.couv-media{transition:opacity .4s}
+/* frise : points toujours pleins (couleur de la partie), avec un liseré clair pour se détacher de la ligne */
+.frise .point,.point{background:var(--pc);border-color:var(--pc);box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--pc) 22%,transparent)}
+/* changement d'onglet en flou de mouvement : la page file sur le côté en s'étirant et en se floutant,
+   la nouvelle arrive floue puis devient nette (appareils peu puissants : glissé simple sans flou, plus haut) */
+:root:not(.leger)::view-transition-old(vue){animation:flou-part .22s cubic-bezier(.5,0,.9,.4) both}
+:root:not(.leger)::view-transition-new(vue){animation:flou-vient .38s cubic-bezier(.15,.75,.25,1) both}
+:root:not(.leger)[data-sens=arriere]::view-transition-old(vue){animation-name:flou-part-d}
+:root:not(.leger)[data-sens=arriere]::view-transition-new(vue){animation-name:flou-vient-d}
+@keyframes flou-part{to{opacity:0;transform:translateX(-48px) scaleX(1.06);filter:blur(14px)}}
+@keyframes flou-part-d{to{opacity:0;transform:translateX(48px) scaleX(1.06);filter:blur(14px)}}
+@keyframes flou-vient{from{opacity:0;transform:translateX(56px) scaleX(1.06);filter:blur(14px)}}
+@keyframes flou-vient-d{from{opacity:0;transform:translateX(-56px) scaleX(1.06);filter:blur(14px)}}
+/* « + Publier » : choix de ce qu'on ajoute et où, depuis n'importe quel onglet */
+.hub{display:grid;gap:18px;padding-bottom:8px}
+.hub-groupe h3{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--tx2)}
+.hub-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.hub-choix{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 14px;border-radius:16px;text-align:left;color:var(--tx);background:var(--fill);border:1px solid var(--line);transition:background .2s,transform .15s}
+.hub-choix b{font-size:15px;font-weight:600}
+.hub-choix small{font-size:12.5px;color:var(--tx2)}
+.hub-choix:active{transform:scale(.97)}
+@media(hover:hover){.hub-choix:hover{background:color-mix(in srgb,var(--tx) 8%,var(--fill))}}

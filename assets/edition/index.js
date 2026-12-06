@@ -8,6 +8,7 @@ import { monterBarreEdition } from './barre.js';
 import { outilsListes } from './listes.js';
 import { outilsDossiers } from './dossiers.js';
 import { ouvrirPartage } from './partager.js';
+import { ouvrirPublier } from './publier.js';
 
 const cloner = (o) => JSON.parse(JSON.stringify(o));
 const MESSAGES = { reseau: 'Pas de réseau : tes modifications sont gardées sur cet appareil. Réessaie.', interne: 'Le script Google a rencontré une erreur. Réessaie.', entree: 'Données refusées par le script.' };
@@ -18,7 +19,7 @@ export function activer(site, { partage = null } = {}) {
   const lu = lireBrouillon();
   let b = lu && lu.versionDeBase !== undefined ? { ...lu, contenu: normaliser(lu.contenu), chemins: lu.chemins || [] }
     : { versionDeBase: version, contenu: cloner(contenu), chemins: [] };
-  const barre = monterBarreEdition({ onPublier: publier, onAnnuler: annuler, onQuitter: quitter, onPartager: () => ouvrirPartage(ctxOutils) });
+  const barre = monterBarreEdition({ onPublier: publier, onAnnuler: annuler, onQuitter: quitter, onPartager: () => ouvrirPublier(ctxOutils, listes, dossiers) });
   document.body.classList.add('edition');
 
   const garder = () => { ecrireBrouillon(b); barre.compter(b.chemins.length); };
