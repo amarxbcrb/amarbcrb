@@ -130,7 +130,7 @@ test('toucher un fichier → aperçu Drive dans une feuille ; fichier de séquen
   assert.equal(await p.evaluate(() => location.hash), '#portfolio/dt');
   await p.click('#ficheFermer');
   await p.waitForSelector('#fiche', { state: 'hidden' });
-  await p.click('#vue .vignette.fichier >> nth=1 >> [data-voir].doc-action');
+  await p.click('#vue .vignette.fichier >> nth=1 >> .vignette-ouvrir');
   await p.waitForSelector('#fiche .apercu-indispo');
   assert.match(await p.innerText('#fiche .apercu-indispo'), /SnapGene/);
   assert.equal(await p.getAttribute('#fiche a.btn:has-text("Télécharger")', 'href'), 'https://drive.google.com/uc?export=download&id=dna_123456789');
@@ -148,13 +148,13 @@ test('affichage grande grille / petite grille / liste, gardé après rechargemen
   assert.match(await p.innerText('#vue .vignette:not(.doc)'), /Variole\.jpg/);
 });
 
-test('chaque fichier : boutons Voir et Télécharger toujours présents', async () => {
+test('chaque fichier : Télécharger toujours présent, un toucher sur l\'œuvre l\'ouvre', async () => {
   reinit();
   const p = await ouvrir('#portfolio/dp');
   await p.waitForSelector('#vue .vignette.doc .doc-actions');
   assert.equal(await p.getAttribute('#vue .vignette.doc a.doc-action', 'href'), 'https://drive.google.com/uc?export=download&id=p2');
   assert.equal(await p.getAttribute('#vue .vignette:not(.doc) a.doc-action', 'href'), 'https://drive.google.com/uc?export=download&id=p1');
-  await p.click('#vue .vignette:not(.doc) button.doc-action');
+  await p.click('#vue .vignette:not(.doc) .vignette-ouvrir');
   await p.waitForSelector('#lb.on');
   assert.match(await p.getAttribute('#lb img', 'src'), /\?p1$/);
 });

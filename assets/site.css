@@ -1253,3 +1253,8 @@ body:not(.edition) .frise li.anime-frise:not(.anime-vu) .point{scale:0}
 @keyframes onglet-vient-d{from{opacity:0;transform:translateX(-22px) scale(.985)}}
 :root.leger::view-transition-old(vue){animation-name:onglet-part}:root.leger::view-transition-new(vue){animation-name:onglet-vient}
 :root.leger[data-sens=arriere]::view-transition-old(vue){animation-name:onglet-part-d}:root.leger[data-sens=arriere]::view-transition-new(vue){animation-name:onglet-vient-d}
+/* cibles tactiles de 44 px : onglets de filtre et « + Ajouter » des en-têtes */
+.filtre-liens button,.filtre-galerie button{min-height:44px;height:44px}
+body.edition .ajout.ajout-tete{min-height:44px}
+/* légende blanche des tuiles : fond sombre sous l'image (lisible même avant le chargement) */
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier{background-color:#111}
