@@ -29,7 +29,7 @@ export function carrousel(diapos) {
   };
   /* sous les diapos : flèche gauche, points, flèche droite */
   const racine = el('section', { class: 'carrousel', 'aria-roledescription': 'carrousel', 'aria-label': 'À la une' },
-    piste, n > 1 ? el('div', { class: 'carrousel-bas' }, fleche('arriere'), points, fleche('avant')) : null);
+    piste, n > 1 ? el('div', { class: 'carrousel-bas' }, fleche('arriere'), el('div', { class: 'points-verre' }, points), fleche('avant')) : null);
 
   let actuel = -1;
   const marquer = (i) => {

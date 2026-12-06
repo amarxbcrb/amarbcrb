@@ -71,8 +71,12 @@ function mesurer() {
     for (let x = el; x; x = x.parentElement) chaine.unshift(x);
     let c = couleur(getComputedStyle(document.documentElement).backgroundColor) || [0, 0, 0, 1];
     chaine.forEach((x) => {
+      /* verre teinté (Liquid Glass UI) : le moteur peint la couleur CSS de l'hôte sur son canvas et vide le fond CSS */
+      const teinte = x.dataset && x.dataset.verre === 'teinte' && x.hasAttribute('data-glass-ready');
+      if (teinte) { x.style.transition = 'none'; x.removeAttribute('data-glass-ready'); }
       const s = getComputedStyle(x);
       const bg = couleur(s.backgroundColor);
+      if (teinte) { x.setAttribute('data-glass-ready', ''); x.style.transition = ''; }
       if (bg && bg[3] > 0) c = sur(bg, c);
       if (s.backgroundImage.includes('gradient')) { const g = couleur(s.backgroundImage); if (g) c = sur(g, c); }
     });
