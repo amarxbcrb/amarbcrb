@@ -84,3 +84,4 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .champ-titre{font-size:14px;font-weight:600;color:var(--tx2)}
 .champ .acts{margin-top:4px}
 img.apercu-media:not([src]){display:none}
+.apercu-media.apercu-couverture{width:100%;max-width:420px;height:auto;aspect-ratio:3/1}

@@ -193,7 +193,7 @@ function groupesPortfolio(etat, modifier) {
 
 /* ---------- Médias : le nouveau fichier remplace l'ancien ---------- */
 const MEDIAS = [
-  { id: 'photo', titre: 'Photo', aide: 'Portrait affiché sur la page Contact. Réduite à 2000 px.', accepte: 'image/*', max: 2000 },
+  { id: 'photo', titre: 'Photo de profil', aide: 'Photo ronde de l\'Accueil et de la fiche Contact. Réduite à 2000 px.', accepte: 'image/*', max: 2000 },
   { id: 'logo', titre: 'Logo', aide: 'Affiché dans l\'en-tête et la page de maintenance. Réduit à 2000 px.', accepte: 'image/*', max: 2000 },
   { id: 'favicon', titre: 'Favicon', aide: 'Icône de l\'onglet du navigateur, en PNG 512 px. Google et l\'icône iPhone gardent celle du dépôt.', accepte: 'image/*', max: 512, type: 'image/png' },
   { id: 'cv', titre: 'CV', aide: 'PDF de moins de 10 Mo, proposé au téléchargement sur l\'accueil.', accepte: 'application/pdf' },
@@ -203,9 +203,33 @@ const CV_MAX = 10 * 1024 * 1024;
 function ecranMedias(racine, etat, modifier) {
   const f = champs(etat, modifier);
   const identite = groupe('Identité', 'Ton nom, en haut de chaque page, et la ligne affichée dessous dans la fiche Contact.',
-    f.champTexte('site.nom', 'Nom'), f.champTexte('site.surtitre', 'Sous le nom, dans la fiche Contact', { placeholder: 'Microbiologie · Lyon 1' }),
-    f.champTexte('site.couverture', 'Photo de couverture (lien)', { placeholder: 'https://…', aide: 'Derrière la photo de profil, sur l\'Accueil : image, GIF ou vidéo (MP4, WebM). Vide : la photo de profil floutée.' }));
-  racine.replaceChildren(el('h1', {}, 'Médias'), identite, ...MEDIAS.map((m) => {
+    f.champTexte('site.nom', 'Nom'), f.champTexte('site.surtitre', 'Sous le nom, dans la fiche Contact', { placeholder: 'Microbiologie · Lyon 1' }));
+  /* couverture de l'Accueil : un fichier envoyé (image ou GIF, gardé tel quel) ou un lien (image, GIF, vidéo MP4/WebM) */
+  const champCouv = f.champTexte('site.couverture', 'Ou colle un lien', { placeholder: 'https://…', aide: 'Image, GIF ou vidéo (MP4, WebM). Vide : la photo de profil floutée.' });
+  const lienCouv = champCouv.querySelector('input');
+  const apercuCouv = el('img', { 'data-apercu': 'couverture', src: etat.contenu.site.couverture || null, alt: '', class: 'apercu-media apercu-couverture' });
+  const fichierCouv = el('input', { type: 'file', accept: 'image/*', id: 'media-couverture' });
+  const messageCouv = el('small', { class: 'aide', role: 'status' });
+  fichierCouv.addEventListener('change', async () => {
+    const fi = fichierCouv.files[0];
+    if (!fi) return;
+    try {
+      if (!fi.type.startsWith('image/')) { messageCouv.textContent = 'Choisis une image ou un GIF.'; return; }
+      messageCouv.textContent = 'Préparation…';
+      /* GIF : envoyé tel quel pour garder l'animation ; autre image : réduite à 2400 px */
+      const envoi = fi.type === 'image/gif' ? { base64: await enBase64(fi), type: 'image/gif' } : await reduireImage(fi, 2400, 'image/jpeg');
+      messageCouv.textContent = 'Envoi…';
+      const r = await appeler('envoyerMedia', { emplacement: 'image', nom: fi.name, type: envoi.type, base64: envoi.base64 });
+      modifier('site.couverture', r.url);
+      lienCouv.value = r.url; apercuCouv.src = r.url;
+      messageCouv.textContent = 'Couverture envoyée. Pense à enregistrer.';
+    } catch (err) {
+      messageCouv.textContent = messageErreur(err);
+    } finally { fichierCouv.value = ''; }
+  });
+  const couverture = groupe('Photo de couverture', 'Grande image derrière ta photo de profil, en haut de l\'Accueil.',
+    apercuCouv, el('label', { class: 'btn', for: 'media-couverture' }, 'Choisir une image ou un GIF'), fichierCouv, messageCouv, champCouv);
+  racine.replaceChildren(el('h1', {}, 'Médias'), identite, couverture, ...MEDIAS.map((m) => {
     const actuel = etat.contenu.medias[m.id];
     const apercu = m.id === 'cv'
       ? el('a', { 'data-apercu': 'cv', href: actuel && actuel.url, target: '_blank', rel: 'noopener', class: 'lnk' }, actuel ? (actuel.nom || 'CV actuel') : 'Aucun CV')

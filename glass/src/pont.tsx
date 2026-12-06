@@ -36,20 +36,15 @@ const PROFILS: Record<string, Profil> = {
 
 /* Ce qui reçoit le verre sur le site : sélecteur → profil (le premier qui correspond gagne). */
 const REGLES: [string, string][] = [
-  ['.diapo .btn', 'bouton'],
-  ['.btn.pri', 'teinte'],
-  ['.ct .cp', 'bouton'],
-  ['.btn', 'bouton'],
+  /* boutons : style plein du site (clair / sombre), sans verre ; le verre reste sur la barre, les cartes et les panneaux */
   ['.nav-in', 'groupe'],
   ['.nav-search', 'bouton'],
-  ['.piste-fleche', 'bouton'],
   ['.points-verre', 'groupe'],
-  ['.fleches > button', 'bouton'],
   ['.lbx', 'bouton'],
   ['.lbn', 'groupe'],
-  ['.retour', 'bouton'],
-  ['.rech-fermer', 'bouton'],
-  ['.carte:not(.diapo):not(.carte-resume)', 'carte'],
+  ['.carte:not(.diapo):not(.carte-resume):not(.carte-fichier)', 'carte'],
+  ['.panneau', 'carte'],
+  ['.frise a.etape', 'carte'],
   ['.box', 'panneau'],
   ['#bandeauAdmin', 'panneau'],
 ]

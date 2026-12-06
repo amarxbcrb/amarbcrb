@@ -1180,3 +1180,44 @@ body.edition :is(.v-portfolio .rangee,.grille-fichiers) .carte-fichier>.doc-acti
 body.edition .v-portfolio .rangee .piste>.carte-fichier{display:block!important}
 .carte-edition>.carte-fichier{width:100%;flex:1 1 auto}
 :is(.v-portfolio .rangee,.grille-fichiers) .carte-edition{display:block;position:relative;min-width:0}
+
+/* ===== Verre (Liquid Glass) sur les panneaux de l'Accueil ===== */
+.panneau{background:var(--lg-card)!important;border:1px solid var(--lg-card-line);border-radius:28px;box-shadow:0 16.5px 36px rgba(0,0,0,.08),0 26.4px 55.9px rgba(0,0,0,.08)}
+[data-theme=dark] .panneau{box-shadow:inset 0 0 0 .75px var(--line)}
+/* fond de page un peu vivant : le verre a quelque chose à réfracter */
+.amb{opacity:.7}
+[data-theme=light] .amb{opacity:.55}
+
+/* ===== Frise (Formation, Expérience) : cartes en verre sur une ligne lumineuse qui se trace ===== */
+.frise{max-width:680px;display:grid;gap:12px}
+li.etape{padding-left:40px}
+li.etape::before{left:15px;width:3px;border-radius:3px;background:linear-gradient(var(--pc),color-mix(in srgb,var(--pc) 25%,transparent))}
+li.etape:first-child::before{top:28px}li.etape:last-child::before{bottom:calc(100% - 28px)}
+.point{left:6px;top:20px;width:21px;height:21px;border:3px solid var(--pc);background:var(--bg);box-shadow:0 0 0 5px color-mix(in srgb,var(--pc) 16%,transparent)}
+.point.actif{background:var(--pc);box-shadow:0 0 0 5px color-mix(in srgb,var(--pc) 22%,transparent),0 0 18px color-mix(in srgb,var(--pc) 55%,transparent)}
+.frise a.etape{gap:4px;margin:0;padding:16px 18px;border-radius:22px;background:var(--lg-card);border:1px solid var(--lg-card-line);box-shadow:0 10px 30px -14px rgba(0,0,0,.18)}
+[data-theme=dark] .frise a.etape{box-shadow:inset 0 0 0 .75px var(--line)}
+.frise a.etape .periode{display:inline-flex;align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:12px;letter-spacing:.01em;background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.frise a.etape b{font-size:17px;letter-spacing:-.01em}
+@media(hover:hover){.frise a.etape:hover{transform:translateX(4px);background:var(--lg-card)}}
+.frise-plus{margin-left:40px;margin-top:12px}
+:root:not(.calme){
+@supports(animation-timeline:view()){
+.frise li.etape{animation:etape-arrive linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+}
+}
+@keyframes etape-arrive{from{opacity:0;translate:36px 0;scale:.96}}
+
+/* ===== Portfolio : tuiles nettes ; un toucher ouvre l'œuvre, petit bouton Télécharger dans la légende ===== */
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier>.doc-actions{top:auto;bottom:8px;right:8px;opacity:1!important;translate:none!important}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action.pri{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden;clip:rect(0 0 0 0);padding:0!important;border:0!important}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action:not(.pri){background:none!important;box-shadow:none!important}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action:not(.pri) svg{width:34px;height:34px;padding:8px;border-radius:50%;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+@media(hover:hover){:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action:not(.pri):hover svg{background:rgba(255,255,255,.32)}}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier>.doc-legende{padding-right:60px}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier{border-radius:20px}
+.frise a.etape{position:relative}
+.frise a.etape>.point{left:-34px;top:20px}
+.frise li.etape::before{bottom:-12px}
+.frise li.etape:last-child::before{bottom:calc(100% - 30px)}
+.frise li.etape:first-child::before{top:30px}
