@@ -1121,3 +1121,12 @@ body::after{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* portfolio : Voir et Télécharger du même style */
 .doc-action,.doc-action.pri{color:var(--btn-tx);background:var(--btn-bg);border:1px solid var(--btn-line)}
 @media(hover:hover){.doc-action:hover,.doc-action.pri:hover,.doc-action:not(.pri):hover{background:var(--btn-hover)}}
+/* portfolio : nouveau style des actions — « Voir » en pastille large (icône + mot sur une ligne),
+   « Télécharger » en bouton rond à icône seule, à droite */
+.doc-actions{display:flex!important;align-items:center;gap:8px;padding:2px 10px 10px}
+.doc-action,.doc-action.pri{flex-direction:row!important;gap:6px;min-height:44px;height:44px;border-radius:999px;font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1}
+.doc-action.pri{flex:1 1 auto;padding:0 14px;background:var(--btn-tx);color:var(--btn-bg);border:0}
+.doc-action:not(.pri){flex:none;width:44px;padding:0;background:var(--fill);border:1px solid var(--btn-line)}
+.doc-action:not(.pri) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.doc-action svg{width:18px;height:18px;stroke-width:2}
+@media(hover:hover){.doc-action.pri:hover{background:var(--btn-tx);opacity:.88}.doc-action:not(.pri):hover{background:var(--line2)}}
