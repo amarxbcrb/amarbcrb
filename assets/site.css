@@ -1284,3 +1284,6 @@ body.edition .ajout.ajout-tete{min-height:44px}
 .hub-choix small{font-size:12.5px;color:var(--tx2)}
 .hub-choix:active{transform:scale(.97)}
 @media(hover:hover){.hub-choix:hover{background:color-mix(in srgb,var(--tx) 8%,var(--fill))}}
+/* onglets de filtre : libellés inactifs assez contrastés */
+.filtre-liens button,.filtre-liens button span{color:var(--tx2)}
+.filtre-liens button[aria-selected=true],.filtre-liens button[aria-selected=true] span,.filtre-liens button[data-state=active],.filtre-liens button[data-state=active] span{color:var(--tx)}
