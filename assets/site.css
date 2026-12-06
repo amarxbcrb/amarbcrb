@@ -1258,3 +1258,6 @@ body:not(.edition) .frise li.anime-frise:not(.anime-vu) .point{scale:0}
 body.edition .ajout.ajout-tete{min-height:44px}
 /* légende blanche des tuiles : fond sombre sous l'image (lisible même avant le chargement) */
 :is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier{background-color:#111}
+/* onglets de filtre : libellés inactifs assez contrastés */
+.filtre-liens button,.filtre-liens button span{color:var(--tx2)}
+.filtre-liens button[aria-selected=true],.filtre-liens button[aria-selected=true] span,.filtre-liens button[data-state=active],.filtre-liens button[data-state=active] span{color:var(--tx)}
