@@ -194,10 +194,12 @@ test('accueil : carrousel (domaines puis projet phare), salutation, compteurs, r
   assert.equal(await p.getAttribute('#vue .carrousel .points button >> nth=0', 'aria-current'), 'true');
   await p.click('#vue .carrousel .points button >> nth=2');
   await p.waitForFunction(() => document.querySelector('#vue .carrousel .points button:nth-child(3)').getAttribute('aria-current') === 'true');
-  assert.equal(await p.innerText('#vue h1'), 'Bonjour, je suis Amar');
+  assert.equal(await p.innerText('#vue h1'), 'Amar Bouchareb');
+  assert.equal(await p.innerText('#vue .profil-titre'), 'Master 1 Microbiologie · Université Claude Bernard Lyon 1');
   assert.match(await p.innerText('#vue .intro'), /Master 1 de microbiologie[\s\S]*BioStudy/);
-  assert.equal(await p.locator('#vue .reperes li').count(), 3);
-  assert.match(await p.innerText('#vue .reperes li >> nth=2'), /6 ans\s+de design freelance/);
+  /* repères remplacés par des panneaux façon profil pro */
+  assert.equal(await p.locator('#vue .reperes').count(), 0);
+  assert.match(await p.innerText('#vue .panneau:has(h2:text-is("Formation")) .liste-pro li >> nth=0'), /Master 1 Microbiologie/);
   assert.deepEqual(await titres(p, '#vue .accueil .rangee-tete h2'), ['Ce que je fais', 'Projets']);
   assert.equal(await p.locator('#vue .accueil .rangee:has(h2:text-is("Certifications"))').count(), 0);
   assert.equal(await p.locator('#vue .rangee:has(h2:text-is("Ce que je fais")) a.voir').count(), 0);
@@ -210,12 +212,10 @@ test('accueil : carrousel qui défile seul (sauf mouvement réduit), repères af
   let p = await env.page({ mouvementReduit: false });
   /* une diapo toutes les 5 s ; marge large car, sous la charge de toute la suite, le défilement peut prendre plusieurs secondes de plus */
   await p.waitForFunction(() => document.querySelector('#vue .carrousel .points button:nth-child(2)').getAttribute('aria-current') === 'true', null, { timeout: 15000 });
-  await p.evaluate(() => document.querySelector('#vue .reperes').scrollIntoView());
-  await p.waitForFunction(() => document.querySelector('#vue .reperes li:nth-child(3) b').textContent === '6 ans');
+  await p.evaluate(() => document.querySelector('#vue .panneau:last-of-type').scrollIntoView());
   p = await env.page();
   await p.waitForTimeout(6000);
   assert.equal(await p.getAttribute('#vue .carrousel .points button >> nth=0', 'aria-current'), 'true');
-  assert.equal(await p.innerText('#vue .reperes li >> nth=2 >> b'), '6 ans');
 });
 
 test('accueil : domaine avec image, repère masqué, projet absent, listes vides → blocs absents', async () => {
@@ -223,7 +223,6 @@ test('accueil : domaine avec image, repère masqué, projet absent, listes vides
   let p = await env.page();
   assert.equal(await p.getAttribute('#vue .carte-domaine >> nth=1 >> img', 'src'), '/favicon-512x512.png?g');
   assert.equal(await p.getAttribute('#vue .carrousel .diapo >> nth=1 >> img', 'src'), '/favicon-512x512.png?g');
-  assert.equal(await p.locator('#vue .reperes li').count(), 2);
   assert.equal(await p.locator('#vue .carrousel .diapo').count(), 3);
   reinit((c) => { c.accueil.domaines = []; c.accueil.reperes = []; c.accueil.projetPhare = ''; });
   p = await env.page();

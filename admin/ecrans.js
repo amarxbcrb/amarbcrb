@@ -203,7 +203,8 @@ const CV_MAX = 10 * 1024 * 1024;
 function ecranMedias(racine, etat, modifier) {
   const f = champs(etat, modifier);
   const identite = groupe('Identité', 'Ton nom, en haut de chaque page, et la ligne affichée dessous dans la fiche Contact.',
-    f.champTexte('site.nom', 'Nom'), f.champTexte('site.surtitre', 'Sous le nom, dans la fiche Contact', { placeholder: 'Microbiologie · Lyon 1' }));
+    f.champTexte('site.nom', 'Nom'), f.champTexte('site.surtitre', 'Sous le nom, dans la fiche Contact', { placeholder: 'Microbiologie · Lyon 1' }),
+    f.champTexte('site.couverture', 'Photo de couverture (lien)', { placeholder: 'https://…', aide: 'Derrière la photo de profil, sur l\'Accueil : image, GIF ou vidéo (MP4, WebM). Vide : la photo de profil floutée.' }));
   racine.replaceChildren(el('h1', {}, 'Médias'), identite, ...MEDIAS.map((m) => {
     const actuel = etat.contenu.medias[m.id];
     const apercu = m.id === 'cv'

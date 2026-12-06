@@ -49,7 +49,7 @@ function squelette() {
   return {
     version: 0,
     updatedAt: '',
-    site: { nom: 'Amar Bouchareb', surtitre: 'Microbiologie · Lyon 1', maintenance: { active: false, message: 'Le site revient très vite.' } },
+    site: { nom: 'Amar Bouchareb', surtitre: 'Microbiologie · Lyon 1', couverture: '', maintenance: { active: false, message: 'Le site revient très vite.' } },
     medias: { photo: { url: IMAGE_DEFAUT }, logo: { url: IMAGE_DEFAUT }, favicon: { url: IMAGE_DEFAUT }, cv: null },
     onglets: {
       /* sousTitre : la phrase sous le titre de l'onglet, pour qu'un visiteur sache ce qu'il y trouve */
@@ -374,6 +374,7 @@ export function valider(c) {
   c.liens.items.forEach((x, i) => { if (x.type && !Object.hasOwn(TYPES_LIEN, x.type)) err(`liens.items.${i}.type`, 'Type inconnu'); });
   c.contact.autres.forEach((x, i) => { if (!lienSur(x.url)) err(`contact.autres.${i}.url`, 'Adresse web invalide (https://…)'); });
   requis(c.contact.autres, 'contact.autres', 'label', 'Nom');
+  if (c.site.couverture && !lienSur(c.site.couverture)) err('site.couverture', 'Adresse web invalide (https://…)');
   if (c.contact.linkedin && !lienSur(c.contact.linkedin)) err('contact.linkedin', 'Adresse web invalide (https://…)');
   if (c.contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.contact.email)) err('contact.email', 'Adresse e-mail invalide');
   return erreurs;

@@ -119,7 +119,7 @@ function vueAccueil(c) {
   const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
   return el('section', { class: 'vt accueil' },
     el('div', { class: 'profil-couv', 'aria-hidden': 'true', style: photo ? `--photo:url("${String(photo).replace(/["\\\n\r]/g, encodeURIComponent)}")` : null },
-      el('span', { class: 'couv-fond' }),
+      el('span', { class: 'couv-fond' }, couverture(c.site.couverture)),
       photo ? el('img', { class: 'profil-avatar', src: photo, alt: '', width: 120, height: 120, fetchpriority: 'high' }) : null),
     /* nom complet, puis le titre (formation en cours), comme sur un profil de réseau professionnel */
     el('h1', { class: 'salut' }, c.site.nom),
@@ -133,6 +133,19 @@ function vueAccueil(c) {
     diapos.length ? carrousel(diapos) : null,
     sectionsParcours(c, onglets.includes('parcours')),
     rangees);
+}
+
+/* photo de couverture choisie dans l'admin : image, GIF ou vidéo (lien Drive d'une image : sa vignette grand format) */
+function couverture(lien) {
+  const url = lienSur(lien) ? lien : null;
+  if (!url) return null;
+  if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)) {
+    const v = el('video', { class: 'couv-media', src: url, muted: true, loop: true, playsinline: true, autoplay: true, preload: 'auto', 'aria-hidden': 'true' });
+    v.muted = true; v.play?.().catch(() => {});
+    return v;
+  }
+  const drive = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/.exec(url);
+  return el('img', { class: 'couv-media', src: drive ? `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w2000` : url, alt: '', decoding: 'async', fetchpriority: 'high' });
 }
 
 /* panneau façon profil pro : titre, lien « Tout voir », contenu */

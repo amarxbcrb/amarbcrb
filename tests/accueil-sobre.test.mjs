@@ -23,8 +23,9 @@ test('Accueil sans clichés de site IA', async () => {
   /* aucune animation sans fin hors carrousel ; les repères s'affichent tels quels */
   const sansFin = await p.$$eval('#vue *', (xs) => xs.filter((x) => getComputedStyle(x).animationIterationCount === 'infinite').map((x) => x.className));
   assert.deepEqual(sansFin, []);
-  assert.equal(await p.innerText('#vue .reperes li >> nth=1 >> b'), '2022');
-  assert.deepEqual(await p.$$eval('#vue .reperes li', (xs) => xs.map((x) => x.getAttribute('style'))), [null, null, null]);
+  /* repères (2022, Master 1…) remplacés par des panneaux façon profil pro, tirés du Parcours */
+  assert.equal(await p.locator('#vue .reperes').count(), 0);
+  assert.deepEqual(await p.$$eval('#vue .panneau-tete h2', (xs) => xs.map((x) => x.textContent)), ['À propos', 'Expérience', 'Formation', 'Compétences', 'Langues']);
   const boutons = await p.$$eval('#vue .accueil > .acts a', (xs) => xs.map((x) => Math.round(x.getBoundingClientRect().top)));
   assert.equal(new Set(boutons.slice(0, 2)).size, 1, 'boutons côte à côte');
   assert.deepEqual(p.erreurs, []);

@@ -112,21 +112,15 @@ test('lien : aperçu en échec → champs à remplir ; adresse invalide refusée
   assert.deepEqual([lien.type, lien.bouton], ['article', 'Lire']);
 });
 
-test('Accueil : repère ajouté et domaine modifié (lien « Découvrir ») → visibles après publication', async () => {
+test('Accueil : domaine modifié (lien « Découvrir ») → visibles après publication', async () => {
   reinit();
   const p = await editer('/');
-  await p.click('button.ajout[data-liste="accueil.reperes"]');
-  await p.fill('#ficheCorps [name="valeur"]', '18');
-  await p.fill('#ficheCorps [name="libelle"]', 'certificats Coursera');
-  await valider(p);
-  await fermee(p);
   await p.click(outil('accueil.domaines#d2', 'Modifier'));
   await p.fill('#ficheCorps [name="lien"]', '#portfolio');
   await valider(p);
   await fermee(p);
   await publier(p);
   const v = await env.page();
-  assert.match(await v.innerText('#vue .reperes li >> nth=3'), /18\s+certificats Coursera/);
   assert.equal(await v.getAttribute('#vue .carrousel .diapo >> nth=1 >> a.btn', 'href'), '#portfolio');
 });
 
