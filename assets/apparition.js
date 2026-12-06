@@ -16,3 +16,23 @@ export function apparitions(racine) {
     temoin.observe(x);
   });
 }
+
+/* changement de page : le titre arrive mot par mot (flou → net, en montant un peu), puis la phrase dessous.
+   Seulement pour une nouvelle page (pas un contenu redessiné), jamais en mode Modifier ni en mouvement réduit. */
+export function texteEntre(racine) {
+  if (RM || !racine || document.body.classList.contains('edition')) return;
+  const titre = racine.querySelector('h1');
+  if (titre && !titre.children.length && titre.textContent.trim()) {
+    const mots = titre.textContent.trim().split(/\s+/);
+    titre.replaceChildren(...mots.flatMap((m, i) => {
+      const s = document.createElement('span');
+      s.className = 'mot';
+      s.style.setProperty('--m', i);
+      s.textContent = m;
+      return i ? [' ', s] : [s];
+    }));
+    titre.setAttribute('data-entre', '');
+  }
+  const phrase = racine.querySelector('h1 ~ :is(.sous-titre, .intro, small)');
+  if (phrase) { phrase.style.setProperty('--m', titre ? Math.min(titre.querySelectorAll('.mot').length, 8) + 1 : 0); phrase.setAttribute('data-entre', 'bloc'); }
+}

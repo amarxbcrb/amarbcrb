@@ -81,27 +81,14 @@ export function monterOutils(el: Element, p: Outils) {
   return { maj: (q: Outils) => h.maj(vue(q)) }
 }
 function OutilsVue({ theme, icone, contact, iconeContact, onTheme, onContact }: Outils) {
-  const bouton = useRef<HTMLButtonElement>(null)
-  const [ouvert, setOuvert] = useState(false)
+  /* un toucher bascule clair / sombre : la page change derrière une bande de couleur (Sweep) */
+  const sombre = theme === 'dark' || (theme === 'auto' && document.documentElement.dataset.theme === 'dark')
   return (
     <GlassButtonGroup aria-label="Préférences" size="lg" className="tools">
-      <GlassMenu open={ouvert} onOpenChange={setOuvert}>
-        <GlassMenuTrigger asChild>
-          <GlassButtonGroupItem id="themeBtn" ref={bouton} aria-label="Changer de thème" title="Thème" className="size-11 h-11 min-w-11 px-0">
-            {svg(icone)}
-          </GlassButtonGroupItem>
-        </GlassMenuTrigger>
-        <GlassMenuContent align="end" className="min-w-52">
-          <GlassMenuGroup>
-            <GlassMenuLabel>Thème</GlassMenuLabel>
-            <GlassMenuRadioGroup value={theme} onValueChange={(v) => { setOuvert(false); onTheme(v as Theme, bouton.current ?? document.getElementById('themeBtn')) }}>
-              <GlassMenuRadioItem value="light">Clair</GlassMenuRadioItem>
-              <GlassMenuRadioItem value="dark">Sombre</GlassMenuRadioItem>
-              <GlassMenuRadioItem value="auto">Automatique</GlassMenuRadioItem>
-            </GlassMenuRadioGroup>
-          </GlassMenuGroup>
-        </GlassMenuContent>
-      </GlassMenu>
+      <GlassButtonGroupItem id="themeBtn" aria-label={sombre ? 'Passer en thème clair' : 'Passer en thème sombre'} title="Thème"
+        className="size-11 h-11 min-w-11 px-0" onClick={(e) => onTheme(sombre ? 'light' : 'dark', e.currentTarget)}>
+        {svg(icone)}
+      </GlassButtonGroupItem>
       {contact && (
         <GlassButtonGroupItem id="contactBtn" aria-label="Contact" title="Contact" className="size-11 h-11 min-w-11 px-0" onClick={onContact}>
           {svg(iconeContact)}

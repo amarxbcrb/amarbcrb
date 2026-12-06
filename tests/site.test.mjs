@@ -143,12 +143,12 @@ test('pas de bouton EN, en-tête sans grand titre', async () => {
   tailles.forEach((t) => assert.ok(t <= 40, `titre de ${t}px`));
   assert.ok(await p.$eval('h1.salut', (h) => parseFloat(getComputedStyle(h).fontSize)) <= 52);
   assert.equal(await p.textContent('.brand .nom'), 'Amar Bouchareb');
-  /* police Inter Tight (sans serif) pour le nom et les titres ; plus aucun serif */
+  /* polices du kit : Cal Sans pour le nom et les titres, Geist pour le texte ; plus aucun serif */
   assert.equal(await p.locator('.brand .nom i').count(), 0);
-  assert.match(await p.$eval('.brand .nom', (x) => getComputedStyle(x).fontFamily), /^"Inter Tight"/);
-  assert.match(await p.$eval('h1.salut', (x) => getComputedStyle(x).fontFamily), /^"Inter Tight"/);
+  assert.match(await p.$eval('.brand .nom', (x) => getComputedStyle(x).fontFamily), /^"Cal Sans"/);
+  assert.match(await p.$eval('h1.salut', (x) => getComputedStyle(x).fontFamily), /^"Cal Sans"/);
   await p.evaluate(() => document.fonts.ready);
-  assert.ok(await p.evaluate(() => document.fonts.check('700 24px "Inter Tight"')));
+  assert.ok(await p.evaluate(() => document.fonts.check('400 24px "Cal Sans"') && document.fonts.check('400 16px "Geist"')));
   assert.equal(await p.evaluate(() => [...document.styleSheets].flatMap((f) => [...f.cssRules]).some((r) => /Instrument Serif|serif"?\s*[;,)]/.test(r.cssText) && !/sans-serif/.test(r.cssText))), false);
   assert.equal(await p.locator('.brand small').count(), 0);
 });

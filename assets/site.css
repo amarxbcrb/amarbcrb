@@ -1,7 +1,8 @@
 /* ===== Jetons : style Nuvio (fond noir pur, cartes gris très foncé, accent monochrome, verre givré) ===== */
-/* Inter Tight (OFL), police variable 600 à 800 : nom, salutation, titres, chiffres */
-@font-face{font-family:"Inter Tight";font-style:normal;font-weight:600 800;font-display:swap;src:url(/assets/fonts/inter-tight-latin.woff2) format("woff2")}
-:root{--titre:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+/* polices du kit Liquid Glass (OFL) : Geist variable (texte) et Cal Sans (nom, salutation, titres, chiffres) */
+@font-face{font-family:"Geist";font-style:normal;font-weight:100 900;font-display:swap;src:url(/assets/fonts/geist-latin.woff2) format("woff2")}
+@font-face{font-family:"Cal Sans";font-style:normal;font-weight:400;font-display:swap;src:url(/assets/fonts/cal-sans-latin.woff2) format("woff2")}
+:root{--titre:"Cal Sans","Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--font:"Geist",-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --ease:cubic-bezier(.2,0,0,1);--spring:cubic-bezier(.34,1.45,.64,1);--navh:64px;--gx:20px;--top:72px;--max:1120px;
 --bg:#000;--sf:#141414;--sf2:#1c1c1e;--fill:rgba(255,255,255,.06);--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
 --tx:#fff;--tx2:#969ca3;--tx3:#8b9198;--sep:rgba(255,255,255,.08);--hair:rgba(255,255,255,.08);--shadow:none;
@@ -132,7 +133,7 @@ a.row,button.row{width:100%;text-align:left;transition:background .25s}
 @media(hover:hover){a.row:hover,button.row:hover{background:var(--fill)}}
 .gh{display:block;margin:0 20px 8px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3)}
 /* domaines scientifiques */
-.grid{display:grid;gap:12px;margin-top:36px}
+
 .card{padding:24px;display:flex;flex-direction:column;gap:12px}
 .card h3{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .card p{font-size:15.5px;color:var(--tx2);line-height:1.55}
@@ -351,11 +352,28 @@ a.carte:active,.vignette:active{transform:scale(.97)}
 .affiche-repli{position:absolute;inset:0;display:flex;align-items:flex-end;padding:14px 14px 16px;color:#fff;
   background:radial-gradient(110% 80% at 20% 0%,color-mix(in srgb,var(--a) 70%,#000),transparent 65%),radial-gradient(90% 90% at 100% 100%,color-mix(in srgb,var(--b) 60%,#000),transparent 60%),#0a0a0a}
 .affiche-repli span{font-family:var(--titre);font-weight:800;font-size:clamp(20px,5.4vw,26px);letter-spacing:-.025em;line-height:1.05;overflow-wrap:break-word;hyphens:auto}
-.carte-cert{width:min(44vw,188px)}.carte-cert .visuel{aspect-ratio:3/4}
+.carte-cert{width:min(80vw,330px)}.carte-cert .visuel{aspect-ratio:383/297}
+/* certificat (paysage, façon Coursera) : papier blanc, image entière ; sinon certificat dessiné */
+.visuel-cert{background:#fff;container-type:inline-size;border-radius:14px;box-shadow:0 1px 2px oklch(0 0 0 / .12),0 8px 24px oklch(0 0 0 / .14),inset 0 0 0 1px oklch(0 0 0 / .08)}
+.visuel-cert img{object-fit:contain}
+.certif{position:absolute;inset:0;display:flex;color:#1f1f1f;background:#fff;font-family:var(--font);text-align:left}
+.certif-papier{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1.6cqw;padding:6.5cqw 5cqw 5cqw 7cqw}
+.certif-tete{display:flex;align-items:center;gap:2.4cqw;margin-bottom:2.4cqw;color:#1f4e79}
+.certif-tete b{font-family:var(--titre),system-ui,sans-serif;font-size:4.6cqw;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46cqw}
+.certif-logo{flex:none;width:5.2cqw;height:5.6cqw;background:#1f4e79;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)}
+.visuel-cert .certif small{font-size:3.2cqw;line-height:1.3;color:#444}
+.certif-date{margin-bottom:1cqw}
+.certif-nom{font-size:5.6cqw;line-height:1.1;color:#111}
+.certif-titre{font-family:var(--titre),system-ui,sans-serif;font-size:4.4cqw;font-weight:700;line-height:1.15;color:#111;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.certif-pied{margin-top:auto}
+.certif-ruban{flex:none;width:23cqw;margin-right:5cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5cqw 0 7cqw;background:linear-gradient(#dfe5ec,#c9d2dc);clip-path:polygon(0 0,100% 0,100% 100%,50% 94%,0 100%)}
+.visuel-cert .certif-ruban small{font-family:system-ui,sans-serif;font-size:2.1cqw;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4a5866;text-align:center;line-height:1.3}
+.certif-sceau{width:18cqw;height:18cqw;border-radius:50%;display:grid;place-items:center;padding:2cqw;font-style:normal;font-family:system-ui,sans-serif;font-size:2.6cqw;font-weight:700;color:#3d4b5a;text-align:center;line-height:1.1;background:radial-gradient(circle,#f4f6f8 54%,#b9c3cd 55%,#b9c3cd 58%,#eef1f4 59%);box-shadow:0 0 0 .6cqw #e8ecf0,0 0 0 .9cqw #aeb9c4;overflow:hidden;word-break:break-word}
+.fiche-banniere.fiche-certif .visuel{aspect-ratio:383/297}
 .carte-comp,.carte-interet,.carte-domaine,.carte-libre{width:min(74vw,290px)}
 .carte-comp .visuel,.carte-interet .visuel,.carte-domaine .visuel,.carte-libre .visuel{aspect-ratio:16/10}
 .carte-cert b,.carte-comp>b,.carte-interet b,.carte-domaine b,.carte-libre b{font-size:16px;font-weight:600;line-height:1.3}
-.carte-cert small{font-size:13.5px;color:var(--tx2)}
+.carte-cert>small{font-size:13.5px;color:var(--tx2)}
 .carte-comp p,.carte-interet p,.carte-domaine p,.carte-libre p{font-size:14px;line-height:1.45;color:var(--tx2)}
 .carte-interet .carte-corps,.carte-domaine .carte-corps,.carte-libre .carte-corps{display:flex;flex-direction:column;gap:4px;padding:0}
 .carte-langue{min-width:168px;padding:14px 16px;flex-direction:row;align-items:center;gap:12px}
@@ -550,7 +568,7 @@ img.tb.avatar{width:44px;height:44px;padding:3px}
 /* ===== Tablette et PC ===== */
 @media(min-width:700px){
 .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+
 .jgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .jgrid .full{grid-column:1/-1}
 .certs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -815,3 +833,44 @@ body{transition:none}
 /* boutons Copier (Action Button du kit) : leur largeur naturelle */
 .ct .cps{flex-wrap:wrap}.ct .cps>.cp-hote{flex:none}
 .rech-verre input:focus-visible{outline:none}
+#rechChamp input{font:inherit;letter-spacing:inherit;border:0;padding:0;appearance:none;-webkit-appearance:none}
+#rechChamp svg{display:block}
+
+/* « Partager un lien » (assets/edition/partager.js) : une feuille façon post */
+.barre-edition .partager-btn{padding:0 14px}
+.post{gap:12px}
+.post-ligne{display:flex;gap:8px}
+.post-ligne input{flex:1;min-width:0}
+.post-apercu{display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:var(--fill);box-shadow:inset 0 0 0 .75px var(--line);transition:opacity .2s var(--ease)}
+.post-apercu.charge{opacity:.6}
+.post-visuel{position:relative;display:block;aspect-ratio:1.91/1;overflow:hidden;background:var(--fill)}
+.post-visuel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;outline:1px solid oklch(0 0 0 / .1);outline-offset:-1px}
+[data-theme=dark] .post-visuel img{outline-color:oklch(1 0 0 / .1)}
+.post-repli{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--tx2)}
+.post-texte{display:flex;flex-direction:column;gap:3px;padding:12px 14px 14px}
+.post-texte small{font-size:12.5px;color:var(--tx3)}
+.post-texte b{font-size:16px;line-height:1.3;text-wrap:balance}
+.post-texte span{font-size:14px;line-height:1.4;color:var(--tx2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.post textarea{resize:vertical;min-height:84px}
+.post-puces{display:flex;flex-wrap:wrap;gap:8px}
+.post-puces .puce{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--tx);background:var(--fill);box-shadow:inset 0 0 0 .75px var(--line);transition:background-color .15s ease,color .15s ease,scale .15s ease}
+.post-puces .puce:active{scale:.96}
+.post-puces .puce[aria-checked=true]{color:var(--bg);background:var(--tx);box-shadow:none}
+.post .etiquette{display:block;font-size:14px;font-weight:600;color:var(--tx2);margin-bottom:8px}
+.post-publier{min-width:120px}
+
+/* texte qui arrive à chaque changement de page (assets/apparition.js) : mots du titre puis la phrase */
+h1[data-entre] .mot{display:inline-block;animation:mot-entre .5s cubic-bezier(.2,0,0,1) both;animation-delay:calc(var(--m) * 55ms + 40ms)}
+[data-entre=bloc]{animation:mot-entre .55s cubic-bezier(.2,0,0,1) both;animation-delay:calc(var(--m) * 55ms + 60ms)}
+@keyframes mot-entre{from{opacity:0;translate:0 .35em;filter:blur(4px)}}
+@media (prefers-reduced-motion:reduce){h1[data-entre] .mot,[data-entre=bloc]{animation:none}}
+
+/* finitions (make-interfaces-feel-better) : titres équilibrés, texte sans mot orphelin, chiffres à largeur fixe,
+   pas de gras imité sur Cal Sans (une seule graisse), appui à 0.96 */
+html{font-synthesis:none;text-rendering:optimizeLegibility}
+h1,h2,h3,.salut,.brand .nom{text-wrap:balance;letter-spacing:-.01em}
+p,li,dd,blockquote{text-wrap:pretty}
+.reperes b,.compte,.nb,.vt-tete small,time,.periode{font-variant-numeric:tabular-nums}
+.btn,.tb,.puce,.ajout{transition-property:scale,background-color,color,box-shadow,opacity;transition-duration:.15s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+.btn:not(:disabled):active,.tb:not(:disabled):active,.ajout:active{scale:.96}
+@media (prefers-reduced-motion:reduce){.btn:active,.tb:active,.puce:active,.ajout:active{scale:1}}

@@ -164,6 +164,21 @@ function visuel(media, texte) {
   const [a, b] = teinte(texte);
   return visuelMedia(media, { repli: () => el('span', { class: 'affiche-repli', style: `--a:var(${a});--b:var(${b})` }, el('span', {}, texte)) });
 }
+/* certificat : l'image envoyée (le vrai certificat, entier sur papier blanc), sinon un certificat dessiné
+   façon Coursera : organisme, date, nom, « a suivi avec succès », titre du cours et ruban avec son sceau */
+function visuelCertificat(x, nom) {
+  const [org, plateforme] = String(x.organisme || '').split(' · ');
+  const dessin = () => el('span', { class: 'certif' },
+    el('span', { class: 'certif-papier' },
+      el('span', { class: 'certif-tete' }, el('i', { class: 'certif-logo' }), el('b', {}, org || x.titre)),
+      x.annee ? el('small', { class: 'certif-date' }, x.annee) : null,
+      nom ? el('span', { class: 'certif-nom' }, nom) : null,
+      el('small', {}, 'a suivi avec succès'),
+      el('span', { class: 'certif-titre' }, x.titre),
+      el('small', { class: 'certif-pied' }, plateforme ? `Cours en ligne proposé par ${plateforme}` : 'Certificat de réussite')),
+    el('span', { class: 'certif-ruban' }, el('small', {}, 'Certificat'), el('i', { class: 'certif-sceau' }, plateforme || org || '')));
+  return visuelMedia(x.image, { classe: 'visuel visuel-cert', repli: dessin });
+}
 const boutonCertificat = (x) => (lienSur(x.url) ? el('a', { class: 'btn', href: x.url, target: '_blank', rel: 'noopener' }, 'Voir le certificat') : null);
 
 /* carte « Ce que je fais » de l'Accueil : image (ou dégradé), titre, texte toujours visible */
@@ -260,7 +275,7 @@ function carteBrute(x, { onglet, partie, c, indice = 0 }) {
       el('b', {}, x.domaine), x.techniques.length ? el('p', {}, apercuTechniques(x.techniques)) : null);
   }
   if (partie === 'certifications') {
-    return el('article', { class: 'carte carte-cert', style }, visuel(x.image, String(x.organisme || x.titre).split(' · ')[0]),
+    return el('article', { class: 'carte carte-cert', style }, visuelCertificat(x, c && c.site && c.site.nom),
       el('a', { class: 'carte-lien-fiche', href: fiche }, el('b', {}, x.titre)),
       el('small', {}, [x.organisme, x.annee].filter(Boolean).join(' · ')), boutonCertificat(x));
   }
@@ -283,7 +298,7 @@ export const fondFiche = (x) => { const m = x.image || x.media; return typeMedia
 
 /* contenu complet de la fiche d'un élément de Parcours, façon page détail de Nuvio :
    bannière, description, puis « Détails » en lignes libellé / valeur */
-export function corpsFiche(x, partie, perso = null, onglet = null) {
+export function corpsFiche(x, partie, perso = null, onglet = null, nom = '') {
   const paragraphes = (t) => String(t || '').split(/\n\s*\n/).filter((p) => p.trim()).map((p) => el('p', {}, p.trim()));
   /* une vidéo YouTube se lit dans la fiche, avec le son */
   const banniere = (media, texte) => el('div', { class: 'fiche-banniere' }, (typeMedia(media) === 'youtube' && lecteurYoutube(media)) || visuel(media, texte));
@@ -316,7 +331,7 @@ export function corpsFiche(x, partie, perso = null, onglet = null) {
       x.techniques.length ? [el('h3', { class: 'fiche-sous-titre' }, 'Techniques'), el('ul', { class: 'techniques' }, x.techniques.map((t) => el('li', {}, t)))] : null);
   }
   if (partie === 'certifications') {
-    return el('div', { class: 'fiche-contenu' }, banniere(x.image, String(x.organisme || x.titre).split(' · ')[0]),
+    return el('div', { class: 'fiche-contenu' }, el('div', { class: 'fiche-banniere fiche-certif' }, visuelCertificat(x, nom)),
       details([['Organisme', x.organisme], ['Année', x.annee], ['Statut', 'Obtenu']]), boutonCertificat(x));
   }
   return el('div', { class: 'fiche-contenu' });

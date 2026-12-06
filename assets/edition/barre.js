@@ -4,7 +4,7 @@ import { monterGlisser } from '../glass.js';
 
 const FERMER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
-export function monterBarreEdition({ onPublier, onAnnuler, onQuitter }) {
+export function monterBarreEdition({ onPublier, onAnnuler, onQuitter, onPartager }) {
   const compte = el('span', { class: 'compte' }, '0 modification');
   const statut = el('p', { class: 'statut', role: 'status' });
   /* Publier : Slide to Confirm de Liquid Glass UI, un geste voulu qu'un appui par erreur ne déclenche pas */
@@ -15,10 +15,13 @@ export function monterBarreEdition({ onPublier, onAnnuler, onQuitter }) {
   const annuler = el('button', { type: 'button', class: 'btn' }, 'Annuler');
   const quitter = el('button', { type: 'button', class: 'tb', 'aria-label': 'Quitter l\'édition', html: FERMER });
   const conflit = el('div', { class: 'conflit-edition', hidden: true });
+  /* « + Partager » : poster un lien comme sur Instagram ou Facebook (assets/edition/partager.js) */
+  const partager = el('button', { type: 'button', class: 'btn pri partager-btn', 'aria-label': 'Partager un lien' }, '+ Partager');
+  partager.addEventListener('click', onPartager);
   annuler.addEventListener('click', onAnnuler);
   quitter.addEventListener('click', onQuitter);
   const barre = el('div', { class: 'barre-edition glass', role: 'region', 'aria-label': 'Édition du site' },
-    el('div', { class: 'ligne' }, quitter, compte, annuler), publier, statut, conflit);
+    el('div', { class: 'ligne' }, quitter, compte, partager, annuler), publier, statut, conflit);
   document.body.append(barre);
   return {
     compter(n) { compte.textContent = `${n} modification${n > 1 ? 's' : ''}`; },

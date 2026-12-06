@@ -367,7 +367,7 @@ test('affiches : chaque certification, compétence et passion a un visuel (image
   reinit((c) => { c.parcours.certifications[1].image = { id: 'k', url: '/favicon-512x512.png?cert' }; c.parcours.competences[0].image = { id: 'c', url: '/favicon-512x512.png?comp' }; });
   const p = await env.page({ chemin: '/#parcours' });
   const cert = (n) => `#vue .rangee:has(h2:text-is("Certifications")) .carte-cert >> nth=${n}`;
-  assert.equal(await p.innerText(`${cert(0)} >> .visuel .affiche-repli`), 'Google');
+  assert.match(await p.innerText(`${cert(0)} >> .visuel .certif`), /Google[\s\S]*Amar Bouchareb[\s\S]*a suivi avec succès[\s\S]*Gestion de projet[\s\S]*Coursera/i);
   assert.match(await p.getAttribute(`${cert(1)} >> .visuel img`, 'src'), /\?cert$/);
   assert.match(await p.innerText(cert(0)), /Gestion de projet[\s\S]*2024-2025/);
   assert.match(await p.getAttribute('#vue .carte-comp >> nth=0 >> .visuel img', 'src'), /\?comp$/);

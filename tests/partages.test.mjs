@@ -85,3 +85,43 @@ test('mode Modifier : ajouter un partage avec mon avis → publié', async () =>
   const x = env.faux.etat.contenu.liens.items.find((y) => y.titre === 'La PCR en temps réel');
   assert.deepEqual([x.avis, x.categorie], ['Très clair sur les contrôles qualité.', 'alire']);
 });
+
+test('« + Partager » : coller un lien → aperçu (titre, image, site), avis, catégorie en puce, Publier → en ligne en un geste', async () => {
+  reinit();
+  env.faux.etat.apercus['https://exemple.fr/pcr'] = { titre: 'La PCR expliquée', description: 'Tout sur la PCR.', image: '/favicon-512x512.png?pcr' };
+  const jeton = JSON.stringify({ jeton: 'jeton-' + (Date.now() + 864e5), expire: Date.now() + 864e5 });
+  const p = await env.page({ stockage: { 'ab-jeton': jeton } });
+  await p.click('#modifier');
+  await p.click('.barre-edition .partager-btn');
+  await p.waitForSelector('#ficheCorps form.post');
+  await p.fill('#ficheCorps .post-ligne input', 'https://exemple.fr/pcr');
+  await p.locator('#ficheCorps .post-ligne input').evaluate((x) => x.dispatchEvent(new Event('change', { bubbles: true })));
+  await p.waitForSelector('#ficheCorps .post-apercu b:text-is("La PCR expliquée")');
+  assert.match(await p.innerText('#ficheCorps .post-apercu small'), /exemple\.fr/);
+  assert.equal(await p.inputValue('#ficheCorps [name="titre"]'), 'La PCR expliquée');
+  await p.fill('#ficheCorps [name="avis"]', 'À lire avant les TP.');
+  const cat = DEFAUT().liens.categories[1];
+  await p.click(`#ficheCorps .puce[data-cat="${cat.id}"]`);
+  const v0 = env.faux.etat.version;
+  await p.click('#ficheCorps .post-publier');
+  await p.waitForSelector('#fiche', { state: 'hidden' });
+  assert.equal(env.faux.etat.version, v0 + 1);
+  const lien = env.faux.etat.contenu.liens.items[0];
+  assert.deepEqual([lien.url, lien.titre, lien.avis, lien.categorie, lien.image], ['https://exemple.fr/pcr', 'La PCR expliquée', 'À lire avant les TP.', cat.id, '/favicon-512x512.png?pcr']);
+  assert.equal(await p.evaluate(() => location.hash), '#liens');
+  assert.deepEqual(p.erreurs, []);
+});
+
+test('partage reçu d\'une autre appli (Android) : ?text= avec une adresse → feuille « Partager un lien » remplie ; sans connexion → connexion d\'abord', async () => {
+  reinit();
+  const jeton = JSON.stringify({ jeton: 'jeton-' + (Date.now() + 864e5), expire: Date.now() + 864e5 });
+  const p = await env.page({ chemin: '/?text=' + encodeURIComponent('Super post https://exemple.fr/post?a=1 !'), stockage: { 'ab-jeton': jeton } });
+  await p.waitForSelector('#ficheCorps form.post');
+  assert.equal(await p.inputValue('#ficheCorps .post-ligne input'), 'https://exemple.fr/post?a=1');
+  assert.equal(await p.inputValue('#ficheCorps [name="avis"]'), 'Super post  !');
+  assert.equal(await p.evaluate(() => location.search), '');
+  const v = await env.page({ chemin: '/?url=' + encodeURIComponent('https://exemple.fr/x') });
+  await v.waitForSelector('#mdpSite');
+  const manifeste = JSON.parse(readFileSync(new URL('../manifest.webmanifest', import.meta.url), 'utf8'));
+  assert.deepEqual(manifeste.share_target.params, { title: 'title', text: 'text', url: 'url' });
+});

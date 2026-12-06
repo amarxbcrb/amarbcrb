@@ -71,11 +71,11 @@ test('erreur de chargement ou lien dangereux → repli', async () => {
   assert.equal((await monter(p, null)).repli, true);
 });
 
-test('affiches de certification en 3:4 ; fiche d\'un élément avec vidéo YouTube → lecteur youtube-nocookie', async () => {
+test('certificats en paysage (format d\'un certificat Coursera) ; fiche d\'un élément avec vidéo YouTube → lecteur youtube-nocookie', async () => {
   reinit((c) => { c.parcours.certifications[0].image = { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }; });
   const p = await env.page({ chemin: '/#parcours/certifications' });
   const r = await p.$eval('#vue .carte-cert .visuel', (x) => { const b = x.getBoundingClientRect(); return b.width / b.height; });
-  assert.ok(Math.abs(r - 0.75) < 0.02, `rapport ${r}`);
+  assert.ok(Math.abs(r - 383 / 297) < 0.02, `rapport ${r}`);
   await p.click('#vue a.carte-lien-fiche[href="#parcours/certifications/k1"]');
   await p.waitForSelector('#fiche', { state: 'visible' });
   assert.equal(await p.getAttribute('#ficheCorps iframe', 'src'), 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');

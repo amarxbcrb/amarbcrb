@@ -10,14 +10,14 @@ import { rendreVue, couleurOnglet, reglerFleches } from './render.js';
 import { construireIndex } from './search.js';
 import { ouvrirFiche, fermerFiche, ficheOuverte } from './fiche.js';
 import { corpsContact, corpsFiche, titreFiche, fondFiche, corpsApercuFichier } from './cartes.js';
-import { apparitions } from './apparition.js';
+import { apparitions, texteEntre } from './apparition.js';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 /* drive[onglet] : données Drive du Portfolio ou d'une galerie ; undefined tant qu'elles ne sont pas lues, null si le script est en panne */
 /* base : page affichée sous une éventuelle fiche ; empilee : la fiche a sa propre entrée d'historique */
 /* publie : contenu en ligne ; edition : mode édition ouvert (module chargé à la demande) */
-const etat = { publie: null, edition: null, positions: {}, contenu: null, drive: {}, chargements: {}, barre: null, cleBarre: null, vue: null, base: null, cleBase: null, empilee: false, index: null };
+const etat = { publie: null, edition: null, positions: {}, contenu: null, drive: {}, chargements: {}, barre: null, cleBarre: null, vue: null, base: null, cleBase: null, empilee: false, index: null, partage: null };
 const estDrive = (onglet) => onglet === 'portfolio' || (ongletPerso(etat.contenu, onglet) || {}).type === 'drive';
 /* données Drive lues (ou vides) d'un onglet, pour le routeur et les rangées */
 const donneesDrive = (onglet) => etat.drive[onglet] || (onglet === 'portfolio' ? [] : { dossiers: [], fichiers: [] });
@@ -193,7 +193,8 @@ function dessinerPage(base, anim) {
     /* les îlots du kit (accordéon…) se dessinent à l'image suivante : on remet la position ensuite */
     if (y) requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })));
   };
-  const dessiner = () => { rendreVue(vue, etat.contenu, base, etat.drive[base.onglet]); reflet(vue); apparitions(vue); reglerFleches(vue); defiler(); };
+  const nouvelle = !avant || format(avant) !== k;
+  const dessiner = () => { rendreVue(vue, etat.contenu, base, etat.drive[base.onglet]); reflet(vue); apparitions(vue); if (nouvelle) texteEntre(vue); reglerFleches(vue); defiler(); };
   if (!anim || RM || !avant || !vue.animate) { dessiner(); return; }
   const ordre = ongletsVisibles(etat.contenu);
   const sens = ordre.indexOf(base.onglet) >= ordre.indexOf(avant.onglet) ? 1 : -1;
@@ -243,7 +244,7 @@ function afficher(anim = true) {
   const n = liste.findIndex((p) => p.id === cible.sous);
   const item = cible.element && liste[n].items.find((x) => x.id === cible.element);
   if (cible.contact) surcouche('Contact', corpsContact(c), direct, meme);
-  else if (item) surcouche(titreFiche(item), corpsFiche(item, cible.sous, ongletPerso(c, cible.onglet), cible.onglet), direct, meme, couleurPartie(cible.onglet, cible.sous, n), fondFiche(item));
+  else if (item) surcouche(titreFiche(item), corpsFiche(item, cible.sous, ongletPerso(c, cible.onglet), cible.onglet, c.site && c.site.nom), direct, meme, couleurPartie(cible.onglet, cible.sous, n), fondFiche(item));
   else fermerFiche({ silencieux: true });
 }
 
@@ -374,10 +375,21 @@ const siteEdition = {
   },
 };
 async function ouvrirEdition() {
-  if (etat.edition || !etat.publie) return;
+  if (!etat.publie) return;
+  const partage = etat.partage;
+  etat.partage = null;
+  if (etat.edition) { if (partage) etat.edition.partager(partage); return; }
   const m = await import('./edition/index.js');
-  etat.edition = m.activer(siteEdition);
+  etat.edition = m.activer(siteEdition, { partage });
   majPastille();
+}
+/* lien reçu par le bouton « Partager » d'une autre appli (site installé sur l'écran d'accueil, manifest.webmanifest) :
+   ?partager&url=…&text=…&title=… → la feuille « Partager un lien » s'ouvre, remplie (connexion d'abord si besoin) */
+function lirePartage() {
+  const q = new URLSearchParams(location.search);
+  if (!['partager', 'url', 'text', 'title'].some((k) => q.has(k))) return null;
+  history.replaceState(null, '', location.pathname + location.hash);
+  return { url: q.get('url') || '', texte: q.get('text') || '', titre: q.get('title') || '' };
 }
 $('modifier').addEventListener('click', ouvrirEdition);
 /* quitter le mode admin : on oublie la connexion et on continue comme un visiteur (appui long sur le nom pour revenir) */
@@ -403,6 +415,7 @@ function ouvrirConnexion() {
       ecrireJeton(r.jeton, r.expire);
       fermerFiche({ silencieux: true });
       majPastille();
+      if (etat.partage) { ouvrirEdition(); return; }
       toast('Connecté. Touche « Modifier » pour éditer le site.');
     } catch (err) {
       statut.textContent = ERREURS_CONNEXION[err.code] || 'Erreur, réessaie.';
@@ -443,6 +456,8 @@ async function demarrer() {
   etat.contenu = contenu;
   if (appliquer(contenu)) afficher(false);
   majPastille();
+  etat.partage = lirePartage();
+  if (etat.partage) { if (lireJeton()) ouvrirEdition(); else ouvrirConnexion(); }
 }
 demarrer();
 

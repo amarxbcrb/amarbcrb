@@ -7,22 +7,23 @@ import { lireBrouillon, ecrireBrouillon, effacerBrouillon } from './brouillon.js
 import { monterBarreEdition } from './barre.js';
 import { outilsListes } from './listes.js';
 import { outilsDossiers } from './dossiers.js';
+import { ouvrirPartage } from './partager.js';
 
 const cloner = (o) => JSON.parse(JSON.stringify(o));
 const MESSAGES = { reseau: 'Pas de réseau : tes modifications sont gardées sur cet appareil. Réessaie.', interne: 'Le script Google a rencontré une erreur. Réessaie.', entree: 'Données refusées par le script.' };
 
 /* site : { publie() → { contenu, version }, afficher(contenu), apresPublication(contenu), quitter(), reconnexion() } */
-export function activer(site) {
+export function activer(site, { partage = null } = {}) {
   const { contenu, version } = site.publie();
   const lu = lireBrouillon();
   let b = lu && lu.versionDeBase !== undefined ? { ...lu, contenu: normaliser(lu.contenu), chemins: lu.chemins || [] }
     : { versionDeBase: version, contenu: cloner(contenu), chemins: [] };
-  const barre = monterBarreEdition({ onPublier: publier, onAnnuler: annuler, onQuitter: quitter });
+  const barre = monterBarreEdition({ onPublier: publier, onAnnuler: annuler, onQuitter: quitter, onPartager: () => ouvrirPartage(ctxOutils) });
   document.body.classList.add('edition');
 
   const garder = () => { ecrireBrouillon(b); barre.compter(b.chemins.length); };
   const noter = (chemin) => { if (!b.chemins.includes(chemin)) b.chemins.push(chemin); garder(); };
-  const ctxOutils = { site, contenu: () => b.contenu, noter, rendre: () => montrer(), dire: (t, action) => barre.dire(t, action) };
+  const ctxOutils = { site, contenu: () => b.contenu, noter, rendre: () => montrer(), dire: (t, action) => barre.dire(t, action), publier: () => publier() };
   const listes = outilsListes(ctxOutils);
   const dossiers = outilsDossiers(ctxOutils);
 
@@ -111,5 +112,7 @@ export function activer(site) {
   }
 
   montrer();
-  return { quitter };
+  /* lien reçu par « Partager » d'une autre appli (Android) : la feuille du post s'ouvre, déjà remplie */
+  if (partage) ouvrirPartage(ctxOutils, partage);
+  return { quitter, partager: (d) => ouvrirPartage(ctxOutils, d) };
 }
