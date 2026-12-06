@@ -1130,3 +1130,48 @@ body::after{-webkit-backdrop-filter:none;backdrop-filter:none}
 .doc-action:not(.pri) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .doc-action svg{width:18px;height:18px;stroke-width:2}
 @media(hover:hover){.doc-action.pri:hover{background:var(--btn-tx);opacity:.88}.doc-action:not(.pri):hover{background:var(--line2)}}
+
+/* ===== Portfolio : galerie pro ===== */
+.filtre-galerie{margin:22px 0 4px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.filtre-galerie::-webkit-scrollbar{display:none}
+/* rangées en grille (2, 3 puis 4 colonnes), 2 lignes au plus ; « Tout voir » pour le reste */
+.v-portfolio .rangee .piste,.vt-voir .grille-fichiers:not([data-vue=petit]):not([data-vue=liste]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible;margin:0;padding:0;scroll-snap-type:none}
+.v-portfolio .rangee .piste-fleche{display:none!important}
+.v-portfolio .rangee:not([data-seul]) .piste>.carte-fichier:nth-child(n+5){display:none}
+@media(min-width:700px){.v-portfolio .rangee .piste,.vt-voir .grille-fichiers:not([data-vue=petit]):not([data-vue=liste]){grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.v-portfolio .rangee:not([data-seul]) .piste>.carte-fichier:nth-child(n+5){display:flex}.v-portfolio .rangee:not([data-seul]) .piste>.carte-fichier:nth-child(n+7){display:none}}
+@media(min-width:1100px){.v-portfolio .rangee .piste,.vt-voir .grille-fichiers:not([data-vue=petit]):not([data-vue=liste]){grid-template-columns:repeat(4,minmax(0,1fr))}.v-portfolio .rangee:not([data-seul]) .piste>.carte-fichier:nth-child(n+7){display:flex}.v-portfolio .rangee:not([data-seul]) .piste>.carte-fichier:nth-child(n+9){display:none}}
+/* tuile : l'œuvre occupe toute la carte, nom en bas sur un dégradé, actions rondes en haut à droite */
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier{position:relative;display:block!important;width:auto;aspect-ratio:4/5;border-radius:22px;border:0;overflow:hidden;background:var(--sf2);box-shadow:0 1px 2px rgba(0,0,0,.06),0 12px 30px -16px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,0,0,1),box-shadow .35s}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier>:is(img,.doc-apercu){position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;transition:transform .6s cubic-bezier(.2,0,0,1)}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier>.doc-legende{position:absolute;left:0;right:0;bottom:0;z-index:2;pointer-events:none;padding:44px 14px 14px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-legende b{color:#fff;font-size:14px;font-weight:600;-webkit-line-clamp:1;letter-spacing:-.01em}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-legende small{color:rgba(255,255,255,.78);font-size:12px}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier>.doc-actions{position:absolute;top:8px;right:8px;z-index:3;display:flex!important;gap:6px;padding:0}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action{flex:none!important;width:44px;height:44px;min-height:44px;padding:0!important;border-radius:50%;border:0!important;color:#fff!important;background:rgba(20,20,22,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action svg{width:19px;height:19px}
+@media(hover:hover){
+  :is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.08),0 22px 40px -18px rgba(0,0,0,.45)}
+  :is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier:hover>:is(img,.doc-apercu){transform:scale(1.05)}
+  :is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier>.doc-actions{opacity:0;translate:0 -4px;transition:opacity .2s,translate .25s cubic-bezier(.2,0,0,1)}
+  :is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier:is(:hover,:focus-within)>.doc-actions{opacity:1;translate:0 0}
+  :is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-action:hover{background:rgba(20,20,22,.8)!important}
+}
+body.edition :is(.v-portfolio .rangee,.grille-fichiers) .carte-fichier>.doc-actions{right:auto;left:8px}
+:is(.v-portfolio .rangee,.grille-fichiers:not([data-vue=petit]):not([data-vue=liste])) .carte-fichier .doc-pastille{z-index:2}
+.v-portfolio .rangee-tete h2{font-size:clamp(22px,5.6vw,28px)}
+
+/* ===== Texte et icônes animés (assets/apparition.js) ===== */
+.anime-texte{animation:none!important}
+.anime-texte .mot-v{display:inline-block;opacity:0;translate:0 .55em;transition:opacity .45s cubic-bezier(.2,0,0,1),translate .6s cubic-bezier(.2,0,0,1);transition-delay:calc(var(--m) * 55ms)}
+.anime-texte.anime-vu .mot-v{opacity:1;translate:0 0}
+.anime-texte:not(:has(.mot-v)){opacity:0;translate:0 12px;transition:opacity .45s cubic-bezier(.2,0,0,1),translate .6s cubic-bezier(.2,0,0,1)}
+.anime-texte.anime-vu:not(:has(.mot-v)){opacity:1;translate:0 0}
+.anime-icone :is(path,circle,rect,line,polyline){stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.65,0,.35,1) .15s}
+.anime-icone.anime-vu :is(path,circle,rect,line,polyline){stroke-dashoffset:0}
+/* au survol : l'icône rebondit */
+@keyframes icone-bond{30%{scale:1.18;rotate:-8deg}60%{scale:.94;rotate:4deg}}
+@media(hover:hover){.etape-pro:hover .pro-ico svg,.carte-engagement:hover .eng-ico svg,.ouvert-tuile:hover .ouvert-ico svg,.nav-search:hover svg,.tools button:hover svg{animation:icone-bond .55s cubic-bezier(.34,1.45,.64,1)}}
+/* onglet choisi dans la barre : son icône fait un petit saut */
+@keyframes icone-saut{40%{translate:0 -4px;scale:1.12}}
+.nav [aria-current=page] svg,.nav [aria-selected=true] svg{animation:icone-saut .45s cubic-bezier(.34,1.45,.64,1)}

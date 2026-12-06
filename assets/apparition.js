@@ -8,7 +8,43 @@ const temoin = !RM && !CSS_SUFFIT && 'IntersectionObserver' in window ? new Inte
   if (e.isIntersecting) { e.target.classList.add('vu'); temoin.unobserve(e.target); }
 }), { rootMargin: '0px 0px -6% 0px' }) : null;
 
+/* titres qui arrivent mot par mot et icônes qui se dessinent trait par trait, la première fois qu'ils entrent à l'écran
+   (jamais en mode Modifier ni pour les tests en mouvement réduit) */
+const vigie = !RM && typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting) { e.target.classList.add('anime-vu'); vigie.unobserve(e.target); }
+}), { rootMargin: '0px 0px -8% 0px' }) : null;
+const TITRES = '.rangee-tete h2, .panneau-tete h2, .titre-section, .titre-categories';
+const ICONES = '.pro-ico, .eng-ico, .ouvert-ico';
+export function animerTextes(racine) {
+  if (!vigie || !racine || document.body.classList.contains('edition')) return;
+  racine.querySelectorAll(TITRES).forEach((h) => {
+    if (h.dataset.anime) return;
+    h.dataset.anime = '1';
+    /* titre modifiable sur place : animé d'un bloc, pour ne pas toucher à son texte */
+    if (!h.hasAttribute('data-edit') && !h.children.length && h.textContent.trim()) {
+      const mots = h.textContent.trim().split(/\s+/);
+      h.replaceChildren(...mots.flatMap((m, i) => {
+        const s = document.createElement('span');
+        s.className = 'mot-v';
+        s.style.setProperty('--m', i);
+        s.textContent = m;
+        return i ? [' ', s] : [s];
+      }));
+    }
+    h.classList.add('anime-texte');
+    vigie.observe(h);
+  });
+  racine.querySelectorAll(ICONES).forEach((i) => {
+    if (i.dataset.anime) return;
+    i.dataset.anime = '1';
+    i.querySelectorAll('path, circle, rect, line, polyline').forEach((t) => t.setAttribute('pathLength', '1'));
+    i.classList.add('anime-icone');
+    vigie.observe(i);
+  });
+}
+
 export function apparitions(racine) {
+  animerTextes(racine);
   if (!temoin || !racine) return;
   racine.querySelectorAll(SELECTEUR).forEach((x) => {
     if (x.classList.contains('apparition')) return;

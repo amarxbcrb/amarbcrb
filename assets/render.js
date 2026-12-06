@@ -345,8 +345,20 @@ export function rendreVue(racine, c, { onglet, sous }, dossiers) {
     if (onglet === 'parcours' && FRISES.includes(x.id)) return rangeeFrise({ ...commun, ...marques, items: x.items, partie: x.id });
     return rangee({ ...commun, ...marques, nombre: x.items.length, cartes: x.items.map((item, k) => carte(item, { onglet, partie: x.id, c, indice: k })) });
   });
+  /* galerie Drive (Portfolio…) : onglets Liquid Glass « Tout » ou un seul dossier */
+  let filtreDrive = null;
+  const avecCartes = rangees.filter((r) => !r.hasAttribute('data-vide'));
+  if (drive && avecCartes.length > 1) {
+    filtreDrive = el('div', { class: 'filtre-liens filtre-galerie' });
+    const options = [{ value: 'tout', label: 'Tout' }, ...avecCartes.map((r) => ({ value: r.dataset.dossier, label: r.querySelector('h2').textContent }))];
+    const choisir = (v) => {
+      rangees.forEach((r) => { r.hidden = v !== 'tout' && r.dataset.dossier !== v; r.toggleAttribute('data-seul', v !== 'tout'); });
+      vue.maj({ label: 'Dossiers', options, value: v, onChange: choisir });
+    };
+    const vue = monterOnglets(filtreDrive, { label: 'Dossiers', options, value: 'tout', onChange: choisir });
+  }
   const rangeesLibres = perso && perso.type === 'rangees' ? `pages.${onglet}.rangees` : null;
   racine.replaceChildren(el('section', { class: `vt v-${onglet}`, style: `--tc:var(${couleurOnglet(c, onglet)})`, 'data-liste': rangeesLibres, 'data-drive-racine': drive ? racineDrive : null, 'data-drive-onglet': drive ? onglet : null }, enTete(c, onglet),
-    onglet === 'parcours' ? profil(c) : null,
+    onglet === 'parcours' ? profil(c) : null, filtreDrive,
     rangees.length ? rangees : el('p', { class: 'vide' }, VIDES[onglet] || 'Bientôt disponible.')));
 }
