@@ -3,6 +3,7 @@
    et n'existe pas si l'utilisateur a demandé moins d'animations. */
 import { RM } from './mouvement.js';
 import { el } from './dom.js';
+import { suivreBords } from './bords.js';
 import { visuel, urlMedia } from './media.js';
 
 const DELAI = 5000;
@@ -27,9 +28,11 @@ export function carrousel(diapos) {
     b.addEventListener('click', () => { aller(Math.min(n - 1, Math.max(0, actuel + (sens === 'avant' ? 1 : -1)))); pause(8000); });
     return b;
   };
-  /* sous les diapos : flèche gauche, points, flèche droite */
+  /* flèches en verre sur les bords de l'écran (cachées au début et à la fin), points sous les diapos */
+  const cadre = el('div', { class: 'piste-cadre' }, n > 1 ? fleche('arriere') : null, piste, n > 1 ? fleche('avant') : null);
+  suivreBords(cadre, piste);
   const racine = el('section', { class: 'carrousel', 'aria-roledescription': 'carrousel', 'aria-label': 'À la une' },
-    piste, n > 1 ? el('div', { class: 'carrousel-bas' }, fleche('arriere'), el('div', { class: 'points-verre' }, points), fleche('avant')) : null);
+    cadre, n > 1 ? el('div', { class: 'carrousel-bas' }, el('div', { class: 'points-verre' }, points)) : null);
 
   let actuel = -1;
   const marquer = (i) => {

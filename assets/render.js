@@ -1,5 +1,6 @@
 /* Pages du site : Accueil, page de rangées d'un onglet, page « Voir tout » d'une partie.
    Tout texte venant du contenu passe par el() (assets/dom.js). */
+import { bords, suivreBords } from './bords.js';
 import { parties, contactVisible, couleurPartie, periode, ongletsVisibles, lienSur, ongletPerso } from './model.js';
 import { format } from './router.js';
 import { COULEURS } from './nav.js';
@@ -33,16 +34,19 @@ export function rangee({ titre, nombre, href = null, cartes, indice = 0, couleur
     b.addEventListener('click', () => piste.scrollBy({ left: (sens === 'avant' ? 1 : -1) * piste.clientWidth * 0.9, behavior: 'smooth' }));
     return b;
   };
-  /* flèches (PC) sous les cartes : elles n'en cachent jamais une */
+  /* flèches en verre posées sur les bords de l'écran ; chacune disparaît quand il n'y a plus rien de son côté */
+  const cadre = el('div', { class: 'piste-cadre' }, fleche('arriere', `Précédent : ${titre}`), piste, fleche('avant', `Suivant : ${titre}`));
+  suivreBords(cadre, piste);
   return el('section', { ...attrs, class: ['rangee', attrs.class].filter(Boolean).join(' '), style: `--i:${indice};--pc:var(${couleur})`, 'data-liste': liste, 'data-vide': cartes.length || !(String(liste).startsWith('pages.') || attrs['data-vide'] === '') ? null : '' }, teteRangee(titre, nombre, href, editTitre),
-    el('div', { class: 'piste-cadre' }, piste), el('div', { class: 'fleches' }, fleche('arriere', `Précédent : ${titre}`), fleche('avant', `Suivant : ${titre}`)));
+    cadre);
 }
+
 
 /* flèches seulement quand il y a des cartes à faire défiler */
 export function reglerFleches(racine) {
-  racine.querySelectorAll('.rangee').forEach((r) => {
-    const piste = r.querySelector('.piste'), f = r.querySelector(':scope > .fleches');
-    if (piste && f) f.hidden = piste.scrollWidth <= piste.clientWidth + 2;
+  racine.querySelectorAll('.piste-cadre').forEach((cadre) => {
+    const piste = cadre.querySelector(':scope > .piste, :scope > .carrousel-piste');
+    if (piste) bords(cadre, piste);
   });
 }
 
@@ -99,8 +103,24 @@ function vueAccueil(c) {
     contact && popoverContact(c),
     cv && el('a', { class: parcoursVisible || contact ? 'btn' : 'btn pri', href: cv, download: c.medias.cv.nom || 'CV.pdf', target: '_blank', rel: 'noopener' }, 'Télécharger mon CV'),
   ].filter(Boolean);
+  /* en-tête façon profil : couverture floutée, grande photo ronde, nom, chiffres, lieu */
+  const photo = (c.medias.photo && c.medias.photo.url) || (c.medias.logo && c.medias.logo.url);
+  const vis = (l) => (l || []).filter((x) => x.visible !== false);
+  const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+  const chiffres = [
+    [vis(c.parcours.certifications).length, 'certificat'],
+    [vis(c.liens.items).filter((x) => x.categorie === 'projets').length, 'projet'],
+    [vis(c.parcours.langues).length, 'langue'],
+  ].filter(([n]) => n > 0);
+  const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
   return el('section', { class: 'vt accueil' },
+    el('div', { class: 'profil-couv', 'aria-hidden': 'true', style: photo ? `--photo:url("${String(photo).replace(/["\\\n\r]/g, encodeURIComponent)}")` : null },
+      el('span', { class: 'couv-fond' }),
+      photo ? el('img', { class: 'profil-avatar', src: photo, alt: '', width: 120, height: 120, fetchpriority: 'high' }) : null),
     el('h1', { class: 'salut', 'data-edit': 'accueil.salutation', 'data-repli': a.salutation ? null : c.site.nom }, a.salutation || c.site.nom),
+    el('div', { class: 'profil-infos' },
+      chiffres.length ? el('p', { class: 'profil-chiffres' }, chiffres.map(([n, mot]) => el('span', {}, pluriel(n, mot)))) : null,
+      c.site.surtitre ? el('span', { class: 'profil-lieu', html: PIN }, c.site.surtitre) : null),
     a.intro ? el('p', { class: 'intro', 'data-edit': 'accueil.intro', 'data-multiligne': '' }, a.intro) : null,
     actions.length ? el('div', { class: 'acts' }, actions) : null,
     diapos.length ? carrousel(diapos) : null,

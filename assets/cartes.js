@@ -21,6 +21,8 @@ const ICONES_CT = {
   ouvrir: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
 };
 
+/* logo LinkedIn (« in »), dessiné en blanc sur sa pastille bleue */
+const LOGO_LINKEDIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6.94 8.5H3.56V20h3.38V8.5ZM5.25 3a1.97 1.97 0 1 0 0 3.94 1.97 1.97 0 0 0 0-3.94ZM20.44 13.4c0-3.1-1.66-4.54-3.87-4.54a3.34 3.34 0 0 0-3.03 1.67V8.5h-3.24c.04.93 0 11.5 0 11.5h3.24v-6.42c0-.34.03-.69.13-.93.27-.69.9-1.4 1.95-1.4 1.38 0 1.93 1.05 1.93 2.6V20h3.24l-.35-6.6Z"/></svg>';
 /* fiche Contact : coordonnées, CV, « Ouvert à » */
 /* Copier : Action Button de Liquid Glass UI (Copier → Copie… → Copié ✓) ; e-mail impossible à copier : la messagerie s'ouvre */
 async function copier(valeur) {
@@ -36,11 +38,11 @@ export function corpsContact(c) {
   const k = c.contact;
   const lignes = [
     /* e-mail et LinkedIn : texte en haut, boutons en dessous (copier, ou ouvrir directement l'application) */
-    k.email && el('li', { class: 'row ligne-contact' }, el('span', { class: 't' }, el('b', {}, 'E-mail'), el('small', {}, k.email)),
+    k.email && el('li', { class: 'row ligne-contact' }, el('span', { class: 'ct-ligne' }, el('i', { class: 'ct-ico ct-ico-mail', html: ICONES_CT.ecrire }), el('span', { class: 't' }, el('b', {}, 'E-mail'), el('small', {}, k.email))),
       el('span', { class: 'cps' }, boutonCopier(k.email, 'Copier'),
         el('a', { class: 'cp', href: lienEmail(k.email), target: MOBILE ? null : '_blank', rel: 'noopener', html: ICONES_CT.ecrire + 'Écrire' }))),
-    lienSur(k.linkedin) && el('li', { class: 'row ligne-contact' }, el('span', { class: 't' }, el('b', {}, 'LinkedIn'), el('small', {}, k.linkedin.replace(/^https?:\/\/(www\.)?/, ''))),
-      el('span', { class: 'cps' }, boutonCopier(k.linkedin, 'Copier le lien', 'Copier le lien LinkedIn'),
+    lienSur(k.linkedin) && el('li', { class: 'row ligne-contact' }, el('span', { class: 'ct-ligne' }, el('i', { class: 'ct-ico ct-ico-linkedin', html: LOGO_LINKEDIN }), el('span', { class: 't' }, el('b', {}, 'LinkedIn'), el('small', {}, k.linkedin.replace(/^https?:\/\/(www\.)?/, '')))),
+      el('span', { class: 'cps' }, boutonCopier(k.linkedin, 'Copier', 'Copier le lien LinkedIn'),
         el('a', { class: 'cp', href: k.linkedin, target: '_blank', rel: 'noopener', html: ICONES_CT.ouvrir + 'Ouvrir' }))),
     ...visibles(k.autres).filter((x) => lienSur(x.url)).map((x) => el('li', { 'data-element': `contact.autres#${x.id}` }, el('a', { class: 'row', href: x.url, target: '_blank', rel: 'noopener' },
       el('span', { class: 't' }, el('b', {}, x.label), el('small', {}, domaine(x.url))), el('i', { html: CHEVRON })))),

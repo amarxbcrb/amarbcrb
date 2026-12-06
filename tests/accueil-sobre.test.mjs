@@ -18,7 +18,8 @@ test('Accueil sans clichés de site IA', async () => {
   const p = await env.page({ mouvementReduit: false });
   for (const s of ['.hero-tete', '.avatar', '.statut', '.roles', '.defile', '.revele'])
     assert.equal(await p.locator(`#vue ${s}`).count(), 0, s);
-  assert.equal(await p.locator('img[src="/favicon-512x512.png?p"]').count(), 0);
+  /* une seule photo : celle du profil (en-tête façon réseau social, demandée) */
+  assert.deepEqual(await p.$$eval('img[src="/favicon-512x512.png?p"]', (xs) => xs.map((x) => x.className)), ['profil-avatar']);
   /* aucune animation sans fin hors carrousel ; les repères s'affichent tels quels */
   const sansFin = await p.$$eval('#vue *', (xs) => xs.filter((x) => getComputedStyle(x).animationIterationCount === 'infinite').map((x) => x.className));
   assert.deepEqual(sansFin, []);

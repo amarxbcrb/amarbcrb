@@ -35,7 +35,8 @@ img{display:block;max-width:100%}
 /* ===== Fond : halo fixe de la couleur de l'onglet ouvert (un dégradé peint une fois : ni flou plein écran ni animation continue) ===== */
 @property --halo{syntax:'<color>';inherits:true;initial-value:#0a84ff}
 :root{--halo:var(--c-blue);transition:--halo .9s var(--ease)}
-.amb{position:fixed;inset:0;z-index:0;pointer-events:none;
+/* halo de couleur en haut de la page seulement (il défile avec elle) : le verre des cartes, qui repeint le fond uni, ne fait plus de bandes */
+.amb{position:absolute;top:0;left:0;right:0;height:min(520px,70vh);z-index:0;pointer-events:none;
 background:radial-gradient(140% 62% at 50% -14%,color-mix(in srgb,var(--halo) 40%,transparent),transparent 72%),radial-gradient(75% 50% at 108% 6%,color-mix(in srgb,var(--halo) 16%,transparent),transparent 70%)}
 [data-theme=light] .amb{opacity:.45}
 /* ===== Changement d'onglet : glissement avec flou (View Transitions) ; l'en-tête et la barre ne bougent pas ===== */
@@ -285,13 +286,7 @@ body.kb .barre{visibility:hidden}
 .piste{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gx);padding:4px var(--gx) 10px;margin:0 calc(-1*var(--gx));scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .piste::-webkit-scrollbar{display:none}
 .piste>*{scroll-snap-align:start}
-.piste-fleche,.fleches{display:none}
-@media(hover:hover) and (pointer:fine){
-.piste-fleche{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--fill);transition:background .2s,transform .3s var(--spring)}
-.piste-fleche:hover{background:color-mix(in srgb,var(--tx) 14%,transparent)}.piste-fleche:active{transform:scale(.92)}
-.piste-fleche svg{width:20px;height:20px}
-.fleches{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
-.fleches[hidden]{display:none}}
+
 .carrousel-bas{display:flex;align-items:center;justify-content:center;gap:6px}
 /* cartes */
 .carte{position:relative;flex:0 0 auto;display:flex;flex-direction:column;gap:4px;border-radius:22px;background:var(--card);border:.75px solid var(--line);box-shadow:var(--shadow);overflow:hidden;transition:transform .35s var(--spring),border-color .2s,box-shadow .3s;animation:monte .45s var(--ease) both;animation-delay:calc(var(--k,0)*35ms)}
@@ -874,3 +869,74 @@ p,li,dd,blockquote{text-wrap:pretty}
 .btn,.tb,.puce,.ajout{transition-property:scale,background-color,color,box-shadow,opacity;transition-duration:.15s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
 .btn:not(:disabled):active,.tb:not(:disabled):active,.ajout:active{scale:.96}
 @media (prefers-reduced-motion:reduce){.btn:active,.tb:active,.puce:active,.ajout:active{scale:1}}
+
+/* flèches en verre sur les bords de l'écran (assets/bords.js) : à moitié hors de l'écran, au milieu des cartes ;
+   chacune n'apparaît que s'il reste quelque chose de son côté */
+.piste-cadre{position:relative}
+.piste-cadre>.piste-fleche{position:absolute;z-index:4;top:50%;display:grid;place-items:center;width:52px;height:56px;margin-top:-28px;padding:0;border-radius:999px;color:var(--tx);
+  opacity:0;scale:.85;pointer-events:none;transition:opacity .2s cubic-bezier(.23,1,.32,1),scale .2s cubic-bezier(.23,1,.32,1),background-color .15s ease}
+.piste-cadre>.piste-fleche svg{width:22px;height:22px;stroke-width:2.2}
+.piste-cadre>.piste-fleche.arriere{left:calc(-1 * var(--gx) - 10px);justify-content:end;padding-right:10px}
+.piste-cadre>.piste-fleche.avant{right:calc(-1 * var(--gx) - 10px);justify-content:start;padding-left:10px}
+.piste-cadre[data-gauche]>.piste-fleche.arriere,.piste-cadre[data-droite]>.piste-fleche.avant{opacity:1;scale:1;pointer-events:auto}
+.piste-cadre>.piste-fleche:active{scale:.96}
+.carrousel .piste-cadre>.piste-fleche{top:42%}
+@media (min-width:1024px){.piste-cadre>.piste-fleche.arriere{left:-26px;justify-content:center;padding:0;width:52px;height:52px}.piste-cadre>.piste-fleche.avant{right:-26px;justify-content:center;padding:0;width:52px;height:52px}}
+@media (prefers-reduced-motion:reduce){.piste-cadre>.piste-fleche{transition:none}}
+
+/* contenu qui passe sous l'en-tête et sous la barre : il s'efface en douceur au lieu d'être coupé net */
+.top::before{inset:0 0 -56px;background:linear-gradient(color-mix(in srgb,var(--bg) 82%,transparent),color-mix(in srgb,var(--bg) 50%,transparent) 55%,transparent);-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;z-index:19;height:calc(var(--navh) + 64px + env(safe-area-inset-bottom));pointer-events:none;
+  background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 55%,transparent) 45%,color-mix(in srgb,var(--bg) 85%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(transparent,#000 60%);mask-image:linear-gradient(transparent,#000 60%)}
+@media(min-width:1024px) and (min-height:600px){body::after{height:40px}}
+.leger body::after,html.leger body::after{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* recherche : tout l'écran (marges réduites), liste aussi haute que possible au-dessus du clavier */
+#recherche{padding:calc(env(safe-area-inset-top) + 10px) 10px 10px}
+.rech-in{width:min(760px,100%);gap:6px}
+#rechChamp [role=listbox],#rechChamp [cmdk-list],#rechChamp .overflow-y-auto{max-height:calc(100dvh - 170px - env(safe-area-inset-top))!important}
+@media(min-width:1024px){#recherche{padding-top:calc(env(safe-area-inset-top) + 24px)}#rechChamp [role=listbox],#rechChamp .overflow-y-auto{max-height:min(560px,calc(100dvh - 200px))!important}}
+
+/* fiche Contact : pastille d'icône devant l'e-mail et LinkedIn, boutons sur une ligne, plus de place sur téléphone */
+.ct-ligne{display:flex;align-items:center;gap:12px;min-width:0}
+.ct-ligne .t{min-width:0}.ct-ligne small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ct-ico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 0 0 1px oklch(1 0 0 / .14)}
+.ct-ico svg{width:20px;height:20px}
+.ct-ico-mail{background:linear-gradient(160deg,#3b9bff,#0a6cff)}
+.ct-ico-linkedin{background:#0a66c2}
+.ct .ligne-contact{gap:12px;padding:16px}
+.ct .cps{flex-wrap:nowrap;align-items:center}
+.ct .cps>a.cp{flex:1 1 auto;justify-content:center;min-width:0}
+@media(max-width:600px){
+  #fiche{width:calc(100% - 16px)!important;max-height:calc(100dvh - 24px);padding:8px!important}
+  #fiche .fiche-tete{padding:18px 12px 6px 18px}
+  #fiche #ficheCorps{padding:4px 14px 18px}
+  .ct .box .row{padding-left:16px;padding-right:16px}
+}
+
+/* Accueil : en-tête façon profil (couverture floutée de la photo, grande photo ronde, nom, chiffres, lieu) */
+.profil-couv{position:relative;height:clamp(120px,32vw,190px);margin:0 calc(-1 * var(--gx)) 64px;border-radius:0 0 28px 28px;
+  background:var(--photo,linear-gradient(135deg,var(--c-blue),var(--c-purple))) center 30%/cover}
+.profil-couv{background:none}
+.couv-fond{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:var(--sf)}
+.couv-fond::before{content:"";position:absolute;inset:-30px;background:var(--photo,linear-gradient(135deg,var(--c-blue),var(--c-purple))) center 30%/cover;filter:blur(26px) saturate(1.5) brightness(.9)}
+.couv-fond::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,color-mix(in srgb,var(--bg) 45%,transparent))}
+.profil-avatar{position:absolute;left:50%;bottom:-56px;translate:-50% 0;width:120px;height:120px;border-radius:50%;object-fit:cover;
+  border:4px solid var(--bg);box-shadow:0 0 0 2px var(--c-blue),0 10px 30px oklch(0 0 0 / .25);outline:1px solid oklch(0 0 0 / .1);outline-offset:-1px}
+[data-theme=dark] .profil-avatar{outline-color:oklch(1 0 0 / .1)}
+.accueil>.salut{text-align:center;margin-top:0}
+.profil-infos{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:10px}
+.profil-chiffres{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:15px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+.profil-lieu{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--tx2);box-shadow:inset 0 0 0 1px var(--line2)}
+.profil-lieu svg{width:16px;height:16px}
+.accueil>.intro{margin-inline:auto;text-align:center}
+.accueil>.acts{justify-content:center}
+/* PC : photo à gauche sur la couverture, nom et infos alignés à gauche à côté */
+@media(min-width:900px){
+  .profil-couv{height:220px;margin:0 0 20px;border-radius:28px}
+  .profil-avatar{left:40px;bottom:-60px;translate:0 0;width:148px;height:148px}
+  .accueil>.salut,.accueil>.intro{text-align:left;margin-left:212px;margin-right:0}
+  .profil-infos{align-items:flex-start;flex-direction:row;flex-wrap:wrap;margin-left:212px}
+  .profil-chiffres{justify-content:flex-start;align-items:center}
+  .accueil>.acts{justify-content:flex-start;margin-left:212px}
+}

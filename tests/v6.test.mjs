@@ -67,7 +67,7 @@ test('barre : au repos, la pastille fait seule un petit glissement pour montrer 
   assert.equal(await r.locator('.nav-in[data-demo]').count(), 0);
 });
 
-test('contact : e-mail (Copier, Écrire avec Gmail sur PC) et LinkedIn (Copier le lien, Ouvrir), boutons sous le texte', async () => {
+test('contact : e-mail (Copier, Écrire avec Gmail sur PC) et LinkedIn (Copier, Ouvrir), icônes devant, boutons sous le texte', async () => {
   reinit();
   const p = await env.page({ chemin: '/#contact' });
   await p.waitForSelector('#fiche', { state: 'visible' });
