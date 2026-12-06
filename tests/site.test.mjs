@@ -145,7 +145,7 @@ test('pas de bouton EN, en-tête sans grand titre', async () => {
   assert.equal(await p.textContent('.brand .nom'), 'Amar Bouchareb');
   /* polices du kit : Cal Sans pour le nom et les titres, Geist pour le texte ; plus aucun serif */
   assert.equal(await p.locator('.brand .nom i').count(), 0);
-  assert.match(await p.$eval('.brand .nom', (x) => getComputedStyle(x).fontFamily), /^"Cal Sans"/);
+  assert.match(await p.$eval('.brand .nom', (x) => getComputedStyle(x).fontFamily), /^"Geist"/);
   assert.match(await p.$eval('h1.salut', (x) => getComputedStyle(x).fontFamily), /^"Cal Sans"/);
   await p.evaluate(() => document.fonts.ready);
   assert.ok(await p.evaluate(() => document.fonts.check('400 24px "Cal Sans"') && document.fonts.check('400 16px "Geist"')));

@@ -32,7 +32,7 @@ test('recherche : « Mon avis » d\'un partage est trouvé', () => {
 });
 
 test('mode Modifier : toucher puis quitter un titre vide (nom affiché par défaut) ne crée aucune modification', async () => {
-  reinit((c) => { c.accueil.salutation = ''; });
+  reinit((c) => { c.site.nom = ''; });
   const p = await editer();
   await p.click('#vue h1.salut');
   await p.locator('#vue h1.salut').evaluate((x) => x.blur());

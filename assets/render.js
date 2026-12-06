@@ -122,7 +122,7 @@ function vueAccueil(c) {
       el('span', { class: 'couv-fond' }, couverture(c.site.couverture)),
       photo ? el('img', { class: 'profil-avatar', src: photo, alt: '', width: 120, height: 120, fetchpriority: 'high' }) : null),
     /* nom complet, puis le titre (formation en cours), comme sur un profil de réseau professionnel */
-    el('h1', { class: 'salut' }, c.site.nom),
+    el('h1', { class: 'salut', 'data-edit': 'site.nom', 'data-repli': c.site.nom ? null : (a.salutation || 'Amar Bouchareb') }, c.site.nom || a.salutation || 'Amar Bouchareb'),
     titrePro ? el('p', { class: 'profil-titre' }, titrePro) : null,
     el('div', { class: 'profil-infos' },
       chiffres.length ? el('p', { class: 'profil-chiffres' }, chiffres.map(([n, mot]) => el('span', {}, pluriel(n, mot)))) : null,

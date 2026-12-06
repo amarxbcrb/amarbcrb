@@ -60,7 +60,7 @@ test('appui long (1 s) sur le nom → feuille mot de passe ; toucher court → A
   assert.equal(await p.locator('#fiche:not([hidden])').count(), 0);
 });
 
-test('mode édition : salutation modifiée sur place → « 1 modification »', async () => {
+test('mode édition : nom modifié sur place → « 1 modification »', async () => {
   reinit();
   const p = await editer();
   assert.equal(await p.getAttribute('#vue h1.salut', 'contenteditable'), 'plaintext-only');
@@ -74,13 +74,13 @@ test('brouillon : gardé au rechargement, invisible hors édition', async () => 
   let p = await editer();
   await taper(p, '#vue h1.salut', 'Brouillon gardé');
   await p.reload({ waitUntil: 'networkidle' });
-  assert.equal(await p.innerText('#vue h1.salut'), 'Bonjour, je suis Amar', 'hors édition : contenu publié');
+  assert.equal(await p.innerText('#vue h1.salut'), 'Amar Bouchareb', 'hors édition : contenu publié');
   await p.click('#modifier');
   await p.waitForSelector('body.edition');
   assert.equal(await p.innerText('#vue h1.salut'), 'Brouillon gardé');
   assert.equal(await p.innerText('.barre-edition .compte'), '1 modification');
   p = await env.page();
-  assert.equal(await p.innerText('#vue h1.salut'), 'Bonjour, je suis Amar', 'visiteur : contenu publié');
+  assert.equal(await p.innerText('#vue h1.salut'), 'Amar Bouchareb', 'visiteur : contenu publié');
 });
 
 test('publier → version + 1, brouillon effacé, site public à jour', async () => {
@@ -91,7 +91,7 @@ test('publier → version + 1, brouillon effacé, site public à jour', async ()
   await publier(p);
   await p.waitForSelector('.barre-edition [role="status"]:has-text("Publié")');
   assert.equal(env.faux.etat.version, avant + 1);
-  assert.equal(env.faux.etat.contenu.accueil.salutation, 'Publié depuis le site');
+  assert.equal(env.faux.etat.contenu.site.nom, 'Publié depuis le site');
   assert.equal(await p.evaluate(() => localStorage.getItem('ab-brouillon')), null);
   const visiteur = await env.page();
   assert.equal(await visiteur.innerText('#vue h1.salut'), 'Publié depuis le site');
@@ -107,11 +107,11 @@ test('publier : conflit → Recharger (brouillon abandonné après confirmation)
   await p.waitForSelector('.conflit-edition button:has-text("Écraser")');
   await p.click('.conflit-edition button:has-text("Écraser")');
   await p.waitForSelector('.barre-edition [role="status"]:has-text("Publié")');
-  assert.equal(env.faux.etat.contenu.accueil.salutation, 'Version locale');
+  assert.equal(env.faux.etat.contenu.site.nom, 'Version locale');
   p = await editer();
   await taper(p, '#vue h1.salut', 'Encore local');
   env.faux.etat.version += 1;
-  env.faux.etat.contenu.accueil.salutation = 'Distante';
+  env.faux.etat.contenu.site.nom = 'Distante';
   await publier(p);
   await p.waitForSelector('.conflit-edition button:has-text("Recharger")');
   p.once('dialog', (d) => d.accept());
@@ -126,11 +126,11 @@ test('annuler → contenu publié, brouillon effacé ; quitter garde le brouillo
   await taper(p, '#vue h1.salut', 'À annuler');
   p.once('dialog', (d) => d.accept());
   await p.click('.barre-edition button:has-text("Annuler")');
-  await p.waitForFunction(() => document.querySelector('#vue h1.salut').textContent === 'Bonjour, je suis Amar');
+  await p.waitForFunction(() => document.querySelector('#vue h1.salut').textContent === 'Amar Bouchareb');
   assert.equal(await p.evaluate(() => localStorage.getItem('ab-brouillon')), null);
   await taper(p, '#vue h1.salut', 'Gardé');
   await p.click('.barre-edition button[aria-label="Quitter l\'édition"]');
   await p.waitForFunction(() => !document.body.classList.contains('edition'));
-  assert.equal(await p.innerText('#vue h1.salut'), 'Bonjour, je suis Amar');
-  assert.ok(JSON.parse(await p.evaluate(() => localStorage.getItem('ab-brouillon'))).contenu.accueil.salutation === 'Gardé');
+  assert.equal(await p.innerText('#vue h1.salut'), 'Amar Bouchareb');
+  assert.ok(JSON.parse(await p.evaluate(() => localStorage.getItem('ab-brouillon'))).contenu.site.nom === 'Gardé');
 });
