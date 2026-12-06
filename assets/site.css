@@ -1054,3 +1054,70 @@ html[data-profil] .top::before{opacity:0}
 /* cibles tactiles d'au moins 44 px */
 .panneau .voir{min-height:44px;margin-block:-10px}
 .pastilles a,.pastille-langue{min-height:44px}
+
+/* ===== Révision : boutons, polices, langues, flèches, fluidité ===== */
+/* une seule police, Geist (variable) : titres en gras serré, texte courant net */
+:root{--titre:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{font-feature-settings:"ss01","cv11";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.vt h1,.accueil .salut,.diapo h2,.rangee-tete h2,.panneau-tete h2,.titre-section,.brand .nom{font-family:var(--titre);font-weight:700;letter-spacing:-.032em}
+.accueil .salut{font-weight:750;letter-spacing:-.04em}
+.rangee-tete h2,.panneau-tete h2,.titre-section{letter-spacing:-.025em}
+.diapo h2{font-weight:750}
+
+/* boutons : un seul style dans tout le site, clair en thème clair, sombre en thème sombre */
+:root{--btn-bg:#ffffff;--btn-tx:#111;--btn-line:rgba(0,0,0,.1);--btn-hover:#f2f2f4;--btn-sh:0 1px 2px rgba(0,0,0,.06)}
+[data-theme=dark]{--btn-bg:#1f1f22;--btn-tx:#f5f5f7;--btn-line:rgba(255,255,255,.12);--btn-hover:#2a2a2e;--btn-sh:none}
+.btn,.btn.pri,.ct .cp,.ct .cp-hote button,.retour,.rech-fermer,.piste-fleche,.tools,.carte-corps .btn,.carte-cert .btn{
+  --glass-tint:var(--btn-bg);background:var(--btn-bg)!important;color:var(--btn-tx)!important;border:1px solid var(--btn-line)!important;box-shadow:var(--btn-sh)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tools{border-radius:999px}
+.tools button,.tools svg{color:var(--btn-tx)!important}
+.btn.pri{font-weight:650}
+@media(hover:hover){.btn:hover,.btn.pri:hover,.ct .cp:hover,.retour:hover,.piste-fleche:hover{background:var(--btn-hover)!important;filter:none}}
+/* sur une image (carrousel) : bouton blanc translucide, lisible sur la photo */
+.diapo .btn{background:rgba(255,255,255,.92)!important;color:#111!important;border:0!important;box-shadow:none!important}
+
+/* flèches des rangées : rondes, dans la rangée, seulement à la souris (au doigt, on fait glisser) */
+.piste-cadre>.piste-fleche,.piste-cadre>.piste-fleche.arriere,.piste-cadre>.piste-fleche.avant{width:40px;height:40px;margin-top:-20px;padding:0;justify-content:center;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.14)!important}
+.piste-cadre>.piste-fleche.arriere{left:6px}.piste-cadre>.piste-fleche.avant{right:6px}
+.piste-cadre>.piste-fleche svg{width:18px;height:18px}
+.piste-cadre:not(:hover)>.piste-fleche{opacity:0;pointer-events:none}
+@media(hover:none){.piste-cadre>.piste-fleche{display:none!important}}
+
+/* langues : une liste (drapeau, langue, niveau à droite) */
+.panneau .pastilles:has(.pastille-langue){display:grid;gap:4px}
+.pastille-langue{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:12px;min-height:48px;padding:6px 4px;border-radius:14px;background:none}
+.pastille-langue .drapeau{width:32px;height:32px}
+.pastille-langue>span:last-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.pastille-langue b{font-size:15.5px;font-weight:600}
+.pastille-langue small{font-size:14px}
+.rangee[data-liste="parcours.langues"] .piste{display:grid;grid-template-columns:1fr;gap:4px;overflow:visible;padding:0;margin:0;scroll-snap-type:none}
+.rangee[data-liste="parcours.langues"] .piste-fleche{display:none!important}
+.rangee[data-liste="parcours.langues"] .carte-langue{min-width:0;width:100%;padding:12px 16px;border-radius:16px}
+.rangee[data-liste="parcours.langues"] .carte-langue>span:last-child{flex:1;flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px}
+@media(min-width:900px){.rangee[data-liste="parcours.langues"] .piste{grid-template-columns:repeat(2,1fr)}}
+
+/* édition : « + Ajouter » dans l'en-tête de la rangée */
+body.edition .ajout.ajout-tete{min-width:0;min-height:36px;margin-left:auto;align-self:center;padding:0 14px;border-radius:999px;font-size:13.5px}
+
+/* fluidité : changement d'onglet court et sans flou, aucun flou recalculé pendant le défilement */
+::view-transition-old(vue){animation:vt-part-l .18s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(vue){animation:vt-vient-l .26s cubic-bezier(.22,1,.36,1) both}
+:root[data-sens=arriere]::view-transition-old(vue){animation-name:vt-part-dl}
+:root[data-sens=arriere]::view-transition-new(vue){animation-name:vt-vient-gl}
+@keyframes vt-part-l{to{opacity:0;transform:translateX(-24px)}}@keyframes vt-part-dl{to{opacity:0;transform:translateX(24px)}}
+@keyframes vt-vient-l{from{opacity:0;transform:translateX(24px)}}@keyframes vt-vient-gl{from{opacity:0;transform:translateX(-24px)}}
+::view-transition-group(nav),::view-transition-group(loupe),::view-transition-group(entete){-webkit-backdrop-filter:none;backdrop-filter:none}
+@keyframes apparait{from{opacity:0;translate:0 18px}}
+.apparition{filter:none;translate:0 18px}
+.carte:not(.diapo):not(.carte-resume){-webkit-backdrop-filter:none;backdrop-filter:none}
+body::after{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+
+/* en-tête : voile plus net, le contenu qui passe dessous ne se mélange plus au nom */
+.top::before{inset:0 0 -28px;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(var(--bg) 58%,color-mix(in srgb,var(--bg) 70%,transparent) 80%,transparent);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.diapo .btn{--glass-tint:#ffffff}
+.piste-cadre:not(:hover)>.piste-fleche{opacity:0!important;pointer-events:none!important}
+/* portfolio : Voir et Télécharger du même style */
+.doc-action,.doc-action.pri{color:var(--btn-tx);background:var(--btn-bg);border:1px solid var(--btn-line)}
+@media(hover:hover){.doc-action:hover,.doc-action.pri:hover,.doc-action:not(.pri):hover{background:var(--btn-hover)}}

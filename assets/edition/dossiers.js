@@ -110,7 +110,9 @@ export function outilsDossiers(ctx) {
       const champ = el('input', { type: 'file', multiple: true, class: 'invisible', id: `envoi-${id}`, 'aria-label': `Fichiers à ajouter dans ${titre}` });
       champ.addEventListener('change', () => { if (champ.files.length) envoyer(onglet, id, champ.files); champ.value = ''; });
       const ajout = el('label', { class: 'ajout', for: `envoi-${id}` }, '+ Ajouter un fichier');
-      (r.querySelector('.piste') || r).append(ajout, champ);
+      /* en tête de la rangée, visible sans aller au bout */
+      const teteR = r.querySelector('.rangee-tete');
+      if (teteR) { ajout.classList.add('ajout-tete'); teteR.append(ajout); r.append(champ); } else (r.querySelector('.piste') || r).append(ajout, champ);
       r.querySelectorAll('[data-fichier]').forEach((v) => {
         const fid = v.dataset.fichier;
         const nom = (v.querySelector('b') || v.querySelector('img') || {}).textContent || (v.querySelector('img') || {}).alt || 'fichier';

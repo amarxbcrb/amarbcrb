@@ -16,7 +16,6 @@
 <link rel="apple-touch-icon" href="/favicon-512x512.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/cal-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <!-- contenu : la page demande le contenu au script Google tout de suite, avant de charger son code (assets/api.js réutilise cette requête) -->
 <meta name="script-url" content="https://script.google.com/macros/s/AKfycbwwKligwXdqy6He3f1FSPIuKgK9U4DReUuavFR6LEfb7CrhYWdtkHkuqM-A-oisEdK-/exec">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
@@ -96,7 +95,7 @@ if(l||(n.connection&&n.connection.saveData)||(matchMedia('(pointer: coarse)').ma
   </div>
 </header>
 
-<div class="shell" id="shell" hidden><main id="vue" tabindex="-1"></main></div>
+<div class="shell" id="shell" hidden><main id="vue" tabindex="-1" data-sans-verre></main></div>
 
 <!-- Chromium : lentille de Kyant sur le fond de la barre (vibrance, flou 10 px, réfraction des bords) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="navLens" color-interpolation-filters="sRGB">

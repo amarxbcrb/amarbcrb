@@ -156,7 +156,10 @@ export function outilsListes(ctx) {
       const b = el('button', { type: 'button', class: 'ajout', 'data-liste': x.dataset.liste, 'data-ajout': '1' }, `+ Ajouter ${schema.libelle}`);
       b.addEventListener('click', (e) => { e.preventDefault(); ajouter(x.dataset.liste, x.dataset.categorie); });
       const piste = x.querySelector(':scope > .piste-cadre > .piste, :scope > .piste, :scope > .frise') || x;
-      if (/^(UL|OL)$/.test(piste.tagName)) piste.append(el('li', { class: 'ajout-li' }, b)); else piste.append(b);
+      /* rangée qui défile : « + Ajouter » dans son en-tête, visible sans aller au bout de la rangée */
+      const tete = piste.classList.contains('piste') && x.querySelector(':scope > .rangee-tete');
+      if (tete) { b.classList.add('ajout-tete'); tete.append(b); }
+      else if (/^(UL|OL)$/.test(piste.tagName)) piste.append(el('li', { class: 'ajout-li' }, b)); else piste.append(b);
     });
   }
 
