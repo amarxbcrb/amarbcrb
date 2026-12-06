@@ -124,14 +124,14 @@ test('toucher un fichier → aperçu Drive dans une feuille ; fichier de séquen
   reinit({ dossiers: [{ id: 'dt', nom: 'TP', fichiers: [doc('pdf_123456789', 'TP.pdf', 'application/pdf'), doc('dna_123456789', 'Cas9.dna', 'application/octet-stream')] }] });
   const p = await ouvrir('#portfolio/dt');
   await p.click('#vue .vignette.fichier >> nth=0');
-  await p.waitForSelector('#fiche.on .apercu-fichier');
+  await p.waitForSelector('#fiche .apercu-fichier');
   assert.equal(await p.getAttribute('#fiche .apercu-fichier', 'src'), 'https://drive.google.com/file/d/pdf_123456789/preview');
   assert.equal(await p.textContent('#ficheTitre'), 'TP.pdf');
   assert.equal(await p.evaluate(() => location.hash), '#portfolio/dt');
   await p.click('#ficheFermer');
-  await p.waitForSelector('#fiche.on', { state: 'detached' }).catch(() => {});
+  await p.waitForSelector('#fiche', { state: 'hidden' });
   await p.click('#vue .vignette.fichier >> nth=1 >> [data-voir].doc-action');
-  await p.waitForSelector('#fiche.on .apercu-indispo');
+  await p.waitForSelector('#fiche .apercu-indispo');
   assert.match(await p.innerText('#fiche .apercu-indispo'), /SnapGene/);
   assert.equal(await p.getAttribute('#fiche a.btn:has-text("Télécharger")', 'href'), 'https://drive.google.com/uc?export=download&id=dna_123456789');
 });

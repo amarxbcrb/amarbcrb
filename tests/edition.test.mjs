@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { demarrer } from './helpers.mjs';
+import { demarrer, publier } from './helpers.mjs';
 
 const DEFAUT = () => JSON.parse(readFileSync(new URL('../content/default.json', import.meta.url), 'utf8'));
 const jeton = () => JSON.stringify({ jeton: 'jeton-' + (Date.now() + 864e5), expire: Date.now() + 864e5 });
@@ -88,7 +88,7 @@ test('publier → version + 1, brouillon effacé, site public à jour', async ()
   const p = await editer();
   const avant = env.faux.etat.version;
   await taper(p, '#vue h1.salut', 'Publié depuis le site');
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publier(p);
   await p.waitForSelector('.barre-edition [role="status"]:has-text("Publié")');
   assert.equal(env.faux.etat.version, avant + 1);
   assert.equal(env.faux.etat.contenu.accueil.salutation, 'Publié depuis le site');
@@ -103,7 +103,7 @@ test('publier : conflit → Recharger (brouillon abandonné après confirmation)
   await taper(p, '#vue h1.salut', 'Version locale');
   env.faux.etat.version += 1;
   env.faux.etat.contenu.accueil.intro = 'Modifié ailleurs';
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publier(p);
   await p.waitForSelector('.conflit-edition button:has-text("Écraser")');
   await p.click('.conflit-edition button:has-text("Écraser")');
   await p.waitForSelector('.barre-edition [role="status"]:has-text("Publié")');
@@ -112,7 +112,7 @@ test('publier : conflit → Recharger (brouillon abandonné après confirmation)
   await taper(p, '#vue h1.salut', 'Encore local');
   env.faux.etat.version += 1;
   env.faux.etat.contenu.accueil.salutation = 'Distante';
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publier(p);
   await p.waitForSelector('.conflit-edition button:has-text("Recharger")');
   p.once('dialog', (d) => d.accept());
   await p.click('.conflit-edition button:has-text("Recharger")');

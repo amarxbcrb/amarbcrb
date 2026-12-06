@@ -1,20 +1,24 @@
 /* Barre de l'édition : « N modifications · Annuler · Publier », message d'état et choix en cas de conflit. */
 import { el } from '../dom.js';
+import { monterGlisser } from '../glass.js';
 
 const FERMER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
 export function monterBarreEdition({ onPublier, onAnnuler, onQuitter }) {
   const compte = el('span', { class: 'compte' }, '0 modification');
   const statut = el('p', { class: 'statut', role: 'status' });
-  const publier = el('button', { type: 'button', class: 'btn pri' }, 'Publier');
+  /* Publier : Slide to Confirm de Liquid Glass UI, un geste voulu qu'un appui par erreur ne déclenche pas */
+  const publier = el('div', { class: 'glisser-publier' });
+  let occupe = false;
+  monterGlisser(publier, { texte: 'Glisser pour publier', enCours: 'Publication', reussi: 'Publié', echec: 'Non publié, réessaie', className: 'w-full',
+    onConfirm: async () => { if (occupe) throw new Error('occupé'); const ok = await onPublier(); if (ok === false) throw new Error('non publié'); } });
   const annuler = el('button', { type: 'button', class: 'btn' }, 'Annuler');
   const quitter = el('button', { type: 'button', class: 'tb', 'aria-label': 'Quitter l\'édition', html: FERMER });
   const conflit = el('div', { class: 'conflit-edition', hidden: true });
-  publier.addEventListener('click', onPublier);
   annuler.addEventListener('click', onAnnuler);
   quitter.addEventListener('click', onQuitter);
   const barre = el('div', { class: 'barre-edition glass', role: 'region', 'aria-label': 'Édition du site' },
-    el('div', { class: 'ligne' }, quitter, compte, annuler, publier), statut, conflit);
+    el('div', { class: 'ligne' }, quitter, compte, annuler), publier, statut, conflit);
   document.body.append(barre);
   return {
     compter(n) { compte.textContent = `${n} modification${n > 1 ? 's' : ''}`; },
@@ -27,7 +31,7 @@ export function monterBarreEdition({ onPublier, onAnnuler, onQuitter }) {
       statut.append(' ', b);
       setTimeout(() => b.remove(), 8000);
     },
-    occupe(o) { publier.disabled = o; },
+    occupe(o) { occupe = o; },
     /* conflit : la version en ligne a changé depuis l'ouverture du brouillon */
     conflit({ onRecharger, onEcraser }) {
       const recharger = el('button', { type: 'button', class: 'btn' }, 'Recharger');

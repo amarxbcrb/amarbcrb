@@ -30,11 +30,14 @@ test('halo : prend la couleur de l\'onglet ouvert', async () => {
 
 test('icônes animées : thème et Contact s\'animent au toucher (sauf mouvement réduit)', async () => {
   const p = await env.page({ mouvementReduit: false });
+  /* le bouton ouvre le Menu du thème (Liquid Glass UI) ; l'autre thème choisi, l'icône tourne */
   await p.click('#themeBtn');
-  assert.notEqual(await p.$eval('#themeBtn svg', (s) => getComputedStyle(s).animationName), 'none');
+  await p.click(`[role="menuitemradio"]:has-text("${await p.evaluate(() => document.documentElement.dataset.theme === 'dark' ? 'Clair' : 'Sombre')}")`);
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('#themeBtn svg')).animationName !== 'none');
   await p.hover('#contactBtn');
   await p.waitForFunction(() => getComputedStyle(document.querySelector('#contactBtn svg')).animationName !== 'none');
   const q = await env.page({ mouvementReduit: true });
   await q.click('#themeBtn');
+  await q.click(`[role="menuitemradio"]:has-text("${await q.evaluate(() => document.documentElement.dataset.theme === 'dark' ? 'Clair' : 'Sombre')}")`);
   assert.equal(await q.$eval('#themeBtn svg', (s) => getComputedStyle(s).animationName), 'none');
 });

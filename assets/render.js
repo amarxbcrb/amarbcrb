@@ -4,6 +4,7 @@ import { parties, contactVisible, couleurPartie, periode, ongletsVisibles, lienS
 import { format } from './router.js';
 import { COULEURS } from './nav.js';
 import { el } from './dom.js';
+import { monterAccordeon, monterPopoverContact, monterOnglets, toast } from './glass.js';
 import { carte, carteDomaine, typeDominant, iconeType, mediaLien } from './cartes.js';
 import { carrousel } from './carrousel.js';
 import { visuel, urlMedia } from './media.js';
@@ -95,7 +96,7 @@ function vueAccueil(c) {
   const parcoursVisible = onglets.includes('parcours');
   const actions = [
     parcoursVisible && el('a', { class: 'btn pri', href: '#parcours' }, 'Voir mon parcours'),
-    contact && el('a', { class: parcoursVisible ? 'btn' : 'btn pri', href: '#contact' }, 'Me contacter'),
+    contact && popoverContact(c),
     cv && el('a', { class: parcoursVisible || contact ? 'btn' : 'btn pri', href: cv, download: c.medias.cv.nom || 'CV.pdf', target: '_blank', rel: 'noopener' }, 'Télécharger mon CV'),
   ].filter(Boolean);
   return el('section', { class: 'vt accueil' },
@@ -123,6 +124,14 @@ export function partiesProfil(texte) {
     return { titre: x.split(/\s+/).slice(0, 7).join(' ') + '…', corps: x };
   });
 }
+/* « Me contacter » : Popover de Liquid Glass UI (copier l'e-mail, écrire, LinkedIn, ou toute la fiche Contact) */
+function popoverContact(c) {
+  const hote = el('span', { class: 'popover-contact' });
+  monterPopoverContact(hote, { libelle: 'Me contacter', email: c.contact.email || '', linkedin: lienSur(c.contact.linkedin) ? c.contact.linkedin : '',
+    onCopier: (v) => navigator.clipboard.writeText(v).then(() => toast('E-mail copié', { type: 'success' }), () => { location.href = 'mailto:' + v; }),
+    onTout: () => { location.hash = '#contact'; } });
+  return hote;
+}
 function profil(c) {
   const { titre, texte } = c.parcours.profil;
   const reglage = c.onglets.parcours.sous.profil;
@@ -130,9 +139,10 @@ function profil(c) {
   const paragraphes = texte.split(/\n\s*\n/).filter((x) => x.trim()).map((x) => el('p', {}, x.trim()));
   /* texte brut : modifié sur place en mode Modifier (caché aux visiteurs) */
   const corps = el('div', { class: 'profil-texte', id: 'profilTexte', 'data-edit': 'parcours.profil.texte', 'data-multiligne': '' }, paragraphes);
-  const accordeon = el('div', { class: 'accordeon' }, partiesProfil(texte).map((p, i) => el('details', { name: 'profil', open: i === 0 ? '' : null },
-    el('summary', {}, el('span', {}, p.titre), el('i', { 'aria-hidden': 'true', html: ICONES.suite })),
-    el('div', { class: 'accordeon-corps' }, p.corps.split(/\n/).filter((l) => l.trim()).map((l) => el('p', {}, l.trim()))))));
+  /* questions et réponses : Accordion de Liquid Glass UI (tuiles qui s'écartent pour en ouvrir une) */
+  const accordeon = el('div', { class: 'accordeon' });
+  monterAccordeon(accordeon, { ouvert: ['p0'], tuiles: partiesProfil(texte).map((p, i) => ({ value: 'p' + i, titre: p.titre,
+    contenu: el('div', { class: 'accordeon-corps' }, p.corps.split(/\n/).filter((l) => l.trim()).map((l) => el('p', {}, l.trim()))) })) });
   return el('div', { class: 'profil' }, titre ? el('h2', { 'data-edit': 'parcours.profil.titre' }, titre) : null, accordeon, corps);
 }
 
@@ -174,7 +184,18 @@ function vueLiens(c, liste) {
   const rangees = toutes.map((p, i) => rangee({ titre: p.titre, nombre: p.items.length, href: p.items.length ? format({ onglet: 'liens', sous: p.id }) : null, indice: i, couleur: couleur(p.id),
     liste: 'liens.items', editTitre: `liens.categories#${p.id}.nom`, attrs: { 'data-categorie': p.id, 'data-vide': p.items.length ? null : '' },
     cartes: p.items.map((x, k) => carte(x, { onglet: 'liens', partie: p.id, c, indice: k })) }));
-  return section(!cats.length ? el('p', { class: 'vide' }, VIDES.liens) : null, ...rangees, el('h2', { class: 'titre-categories' }, 'Catégories'), listeCats);
+  /* Tabs de Liquid Glass UI : « Tout » ou une seule catégorie (la lentille glisse vers l'onglet choisi) */
+  let filtre = null;
+  if (cats.length > 1) {
+    filtre = el('div', { class: 'filtre-liens' });
+    const options = [{ value: 'tout', label: 'Tout' }, ...cats.map((p) => ({ value: p.id, label: p.titre }))];
+    const choisir = (v) => {
+      rangees.forEach((r) => { r.hidden = v !== 'tout' && r.dataset.categorie !== v; });
+      vue.maj({ label: 'Catégories', options, value: v, onChange: choisir });
+    };
+    const vue = monterOnglets(filtre, { label: 'Catégories', options, value: 'tout', onChange: choisir });
+  }
+  return section(!cats.length ? el('p', { class: 'vide' }, VIDES.liens) : null, filtre, ...rangees, el('h2', { class: 'titre-categories' }, 'Catégories'), listeCats);
 }
 
 /* édition : chemin de la liste d'une partie, et chemin de son titre modifiable */

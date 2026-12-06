@@ -4,6 +4,7 @@ import { visuel as visuelMedia, urlMedia, lecteurYoutube } from './media.js';
 import { drapeauSvg } from './drapeaux.js';
 import { format } from './router.js';
 import { el } from './dom.js';
+import { monterBoutonAction } from './glass.js';
 
 const CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 const visibles = (l) => l.filter((x) => x.visible !== false);
@@ -21,15 +22,25 @@ const ICONES_CT = {
 };
 
 /* fiche Contact : coordonnées, CV, « Ouvert à » */
+/* Copier : Action Button de Liquid Glass UI (Copier → Copie… → Copié ✓) ; e-mail impossible à copier : la messagerie s'ouvre */
+async function copier(valeur) {
+  try { await navigator.clipboard.writeText(valeur); } catch (e) { if (!/^https?:/.test(valeur)) location.href = 'mailto:' + valeur; throw e; }
+}
+function boutonCopier(valeur, libelle, aria) {
+  const hote = el('span', { class: 'cp-hote' });
+  monterBoutonAction(hote, { libelle, enCours: 'Copie', reussi: 'Copié', echec: 'Réessayer', icone: ICONES_CT.copier, size: 'lg', material: 'tinted', className: 'cp bg-neutral-900 text-white dark:bg-white dark:text-neutral-900',
+    attrs: { 'data-copier': valeur, ...(aria ? { 'aria-label': aria } : {}) }, onAction: () => copier(valeur) });
+  return hote;
+}
 export function corpsContact(c) {
   const k = c.contact;
   const lignes = [
     /* e-mail et LinkedIn : texte en haut, boutons en dessous (copier, ou ouvrir directement l'application) */
     k.email && el('li', { class: 'row ligne-contact' }, el('span', { class: 't' }, el('b', {}, 'E-mail'), el('small', {}, k.email)),
-      el('span', { class: 'cps' }, el('button', { class: 'cp', type: 'button', 'data-copier': k.email, html: ICONES_CT.copier + 'Copier' }),
+      el('span', { class: 'cps' }, boutonCopier(k.email, 'Copier'),
         el('a', { class: 'cp', href: lienEmail(k.email), target: MOBILE ? null : '_blank', rel: 'noopener', html: ICONES_CT.ecrire + 'Écrire' }))),
     lienSur(k.linkedin) && el('li', { class: 'row ligne-contact' }, el('span', { class: 't' }, el('b', {}, 'LinkedIn'), el('small', {}, k.linkedin.replace(/^https?:\/\/(www\.)?/, ''))),
-      el('span', { class: 'cps' }, el('button', { class: 'cp', type: 'button', 'data-copier': k.linkedin, 'aria-label': 'Copier le lien LinkedIn', html: ICONES_CT.copier + 'Copier le lien' }),
+      el('span', { class: 'cps' }, boutonCopier(k.linkedin, 'Copier le lien', 'Copier le lien LinkedIn'),
         el('a', { class: 'cp', href: k.linkedin, target: '_blank', rel: 'noopener', html: ICONES_CT.ouvrir + 'Ouvrir' }))),
     ...visibles(k.autres).filter((x) => lienSur(x.url)).map((x) => el('li', { 'data-element': `contact.autres#${x.id}` }, el('a', { class: 'row', href: x.url, target: '_blank', rel: 'noopener' },
       el('span', { class: 't' }, el('b', {}, x.label), el('small', {}, domaine(x.url))), el('i', { html: CHEVRON })))),

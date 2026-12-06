@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { demarrer } from './helpers.mjs';
+import { demarrer, publier as publierBarre } from './helpers.mjs';
 
 const DEFAUT = () => JSON.parse(readFileSync(new URL('../content/default.json', import.meta.url), 'utf8'));
 const jeton = () => JSON.stringify({ jeton: 'jeton-' + (Date.now() + 864e5), expire: Date.now() + 864e5 });
@@ -20,7 +20,7 @@ async function editer(chemin = '/') {
 const valider = (p) => p.click('#ficheCorps form.edition-form button[type="submit"]');
 const fermee = (p) => p.waitForSelector('#fiche', { state: 'hidden' });
 async function publier(p) {
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publierBarre(p);
   await p.waitForSelector('.barre-edition [role="status"]:has-text("Publié")');
 }
 
@@ -67,7 +67,8 @@ test('profil : titre et texte (deux paragraphes) modifiés sur place', async () 
   assert.equal(env.faux.etat.contenu.parcours.profil.titre, 'Mon profil');
   assert.equal(env.faux.etat.contenu.parcours.profil.texte, 'Premier paragraphe.\n\nSecond paragraphe.');
   const v = await env.page({ chemin: '/#parcours' });
-  assert.equal(await v.locator('#vue .profil .accordeon details').count(), 2);
+  await v.waitForSelector('#vue .profil .accordeon [data-glass-accordion-item]');
+  assert.equal(await v.locator('#vue .profil .accordeon [data-glass-accordion-item]').count(), 2);
 });
 
 test('intérêt : image envoyée depuis la feuille → carte avec l\'image ; puis lien d\'une vidéo collé', async () => {

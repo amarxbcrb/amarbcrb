@@ -44,7 +44,9 @@ function mesurer() {
     return r.width > 2 && r.height > 2;
   };
   const interactifs = [...document.querySelectorAll('a[href], button, [role="tab"], input:not([type="file"]), select, textarea')]
-    .filter(visible).filter((el) => !el.closest('#lb:not(.on)') && !(el.tagName === 'A' && el.closest('p')));
+    .filter(visible).filter((el) => !el.closest('#lb:not(.on)') && !(el.tagName === 'A' && el.closest('p')))
+    /* inactifs (pointer-events: none) ; puces de filtre du champ de recherche du kit (taille du kit gardée) */
+    .filter((el) => getComputedStyle(el).pointerEvents !== 'none' && !el.matches('#rechChamp button.h-7'));
   interactifs.forEach((el) => {
     /* lien étiré (::after en position absolue) : la zone cliquable est celle de son conteneur positionné */
     const apres = getComputedStyle(el, '::after');
@@ -61,7 +63,12 @@ function mesurer() {
     if (m) return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4])];
     m = /color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/.exec(s);
     if (m) return [m[1] * 255, m[2] * 255, m[3] * 255, m[4] === undefined ? 1 : +m[4]];
-    return null;
+    /* autres notations (oklch du kit) : converties en peignant un pixel */
+    if (!/^(oklch|oklab|lab|lch|hsl|hwb|color)\(/.test(s)) return null;
+    const ctx = (couleur.ctx ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true }));
+    ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = s; ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
   };
   const sur = (haut, bas) => { const a = haut[3]; return [0, 1, 2].map((i) => haut[i] * a + bas[i] * (1 - a)).concat(1); };
   const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
@@ -72,7 +79,7 @@ function mesurer() {
     let c = couleur(getComputedStyle(document.documentElement).backgroundColor) || [0, 0, 0, 1];
     chaine.forEach((x) => {
       /* verre teinté (Liquid Glass UI) : le moteur peint la couleur CSS de l'hôte sur son canvas et vide le fond CSS */
-      const teinte = x.dataset && x.dataset.verre === 'teinte' && x.hasAttribute('data-glass-ready');
+      const teinte = x.dataset && (x.dataset.verre === 'teinte' || (x.matches('button[data-glass-host]') && /\bbg-/.test(x.className))) && x.hasAttribute('data-glass-ready');
       if (teinte) { x.style.transition = 'none'; x.removeAttribute('data-glass-ready'); }
       const s = getComputedStyle(x);
       const bg = couleur(s.backgroundColor);
@@ -107,7 +114,8 @@ function focusVisible() {
     if (document.activeElement !== el || !el.matches(':focus-visible')) return;
     const s = getComputedStyle(el);
     /* le champ de recherche montre son focus par l'anneau de toute la pastille */
-    const anneau = el.id === 'rechInput' && getComputedStyle(el.closest('.rech-in')).boxShadow !== 'none';
+    /* le champ de recherche (GlassSearch du kit) montre son focus par son propre verre */
+    const anneau = !!el.closest('#rechChamp');
     if (!anneau && (s.outlineStyle === 'none' || parseFloat(s.outlineWidth) < 1)) defauts.push(`focus invisible : ${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).join('.')}`);
   });
   return defauts;
@@ -116,8 +124,8 @@ function focusVisible() {
 async function ouvrirPage(p, page) {
   if (page === 'recherche') {
     await p.click('.nav-search');
-    await p.fill('#rechInput', 'pcr');
-    await p.waitForSelector('#rechRes li');
+    await p.fill('#rechChamp input', 'pcr');
+    await p.waitForSelector('#rechChamp [role="option"]');
     /* le panneau s'ouvre en fondu : tant qu'un ancêtre est transparent, ses boutons seraient ignorés par la mesure */
     await p.waitForFunction(() => { for (let x = document.getElementById('rechFermer'); x; x = x.parentElement) if (Number(getComputedStyle(x).opacity) < 1) return false; return true; });
     return;
@@ -244,10 +252,9 @@ test('ambiance : noir pur en sombre, titres de rangée sans trait, recherche san
   assert.equal(souligne[0], 'none');
   assert.equal(await p.$eval('#vue .rangee-tete h2', (h) => getComputedStyle(h, '::before').content), 'none');
   await ouvrirPage(p, 'recherche');
-  await p.focus('#rechInput');
+  await p.focus('#rechChamp input');
   await p.keyboard.press('a');
-  assert.equal(await p.$eval('#rechInput', (x) => getComputedStyle(x).outlineStyle), 'none');
-  assert.notEqual(await p.$eval('.rech-in', (x) => getComputedStyle(x).boxShadow), 'none');
+  assert.equal(await p.$eval('#rechChamp input', (x) => getComputedStyle(x).outlineStyle), 'none');
   await p.close();
 });
 

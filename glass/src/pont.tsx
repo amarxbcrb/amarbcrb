@@ -48,7 +48,7 @@ const REGLES: [string, string][] = [
   ['.lbx', 'bouton'],
   ['.lbn', 'groupe'],
   ['.retour', 'bouton'],
-  ['#ficheFermer', 'bouton'],
+  ['.rech-fermer', 'bouton'],
   ['.carte:not(.diapo):not(.carte-resume)', 'carte'],
   ['.box', 'panneau'],
   ['#bandeauAdmin', 'panneau'],
@@ -63,7 +63,7 @@ const prevenir = () => { version++; abonnes.forEach((f) => f()) }
 const abonner = (f: () => void) => { abonnes.add(f); return () => abonnes.delete(f) }
 
 function profilDe(e: Element): string | null {
-  if (e.closest('[data-sans-verre],[data-lg-ilot]')) return null
+  if (e.closest('[data-sans-verre],[data-lg-ilot],#fiche')) return null
   for (const [s, p] of REGLES) if (e.matches(s)) return p
   return null
 }

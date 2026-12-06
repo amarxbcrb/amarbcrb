@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { demarrer } from './helpers.mjs';
+import { demarrer, publier } from './helpers.mjs';
 import { typeLien, urlIntegrationLinkedin, normaliser } from '../assets/model.js';
 
 const DEFAUT = () => JSON.parse(readFileSync(new URL('../content/default.json', import.meta.url), 'utf8'));
@@ -80,7 +80,7 @@ test('mode Modifier : ajouter un partage avec mon avis → publié', async () =>
   await p.selectOption('#ficheCorps [name="categorie"]', 'alire');
   await p.click('#ficheCorps form.edition-form button[type="submit"]');
   await p.waitForSelector('#fiche', { state: 'hidden' });
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publier(p);
   await p.waitForSelector('.barre-edition [role="status"]:has-text("Publié")');
   const x = env.faux.etat.contenu.liens.items.find((y) => y.titre === 'La PCR en temps réel');
   assert.deepEqual([x.avis, x.categorie], ['Très clair sur les contrôles qualité.', 'alire']);

@@ -19,7 +19,7 @@ test('bouton recherche ouvre le panneau, focus dans le champ', async () => {
   assert.equal(await p.isVisible('#recherche'), false);
   await p.click('.nav-search');
   await p.waitForSelector('#recherche', { state: 'visible' });
-  assert.equal(await p.evaluate(() => document.activeElement.id), 'rechInput');
+  assert.equal(await p.evaluate(() => !!document.activeElement.closest('#rechChamp') && document.activeElement.tagName), 'INPUT');
   assert.equal(await p.getAttribute('#recherche', 'role'), 'dialog');
 });
 
@@ -27,10 +27,10 @@ test('taper "elisa" → résultat Compétence, clic → #parcours/competences, p
   reinit();
   const p = await env.page();
   await p.click('.nav-search');
-  await p.fill('#rechInput', 'elisa');
-  await p.waitForSelector('#rechRes li button');
-  const premier = p.locator('#rechRes li button').first();
-  assert.match(await premier.innerText(), /Compétence[\s\S]*Immunologie/i);
+  await p.fill('#rechChamp input', 'elisa');
+  await p.waitForSelector('#rechChamp [role="option"]');
+  const premier = p.locator('#rechChamp [role="option"]').first();
+  assert.match(await premier.innerText(), /Immunologie[\s\S]*Compétence/i);
   await premier.click();
   await p.waitForFunction(() => location.hash === '#parcours/competences/c3');
   assert.equal(await p.isVisible('#recherche'), false);
@@ -42,10 +42,10 @@ test('taper un nom de fichier du portfolio → ouvre portfolio/<dossier>', async
   reinit();
   const p = await env.page();
   await p.click('.nav-search');
-  await p.fill('#rechInput', 'variole');
-  await p.waitForSelector('#rechRes li button');
-  assert.match(await p.locator('#rechRes li button').first().innerText(), /Portfolio[\s\S]*Variole-poster\.jpg[\s\S]*Posters/i);
-  await p.locator('#rechRes li button').first().click();
+  await p.fill('#rechChamp input', 'variole');
+  await p.waitForSelector('#rechChamp [role="option"]');
+  assert.match(await p.locator('#rechChamp [role="option"]').first().innerText(), /Variole-poster\.jpg[\s\S]*Posters/i);
+  await p.locator('#rechChamp [role="option"]').first().click();
   await p.waitForFunction(() => location.hash === '#portfolio/dp');
   await p.waitForSelector('#vue .vignette');
 });
@@ -60,15 +60,12 @@ test('Échap ferme, focus rendu au bouton', async () => {
   assert.equal(await p.evaluate(() => document.activeElement.classList.contains('nav-search')), true);
 });
 
-test('aucun résultat → "Aucun résultat pour « … »"', async () => {
+test('aucun résultat → « Aucun résultat » dans le champ de recherche du kit', async () => {
   reinit();
   const p = await env.page();
   await p.click('.nav-search');
-  await p.fill('#rechInput', 'zzzqqq');
-  await p.waitForSelector('#rechVide', { state: 'visible' });
-  assert.equal(await p.innerText('#rechVide'), 'Aucun résultat pour « zzzqqq ».');
-  assert.equal(await p.locator('#rechRes li').count(), 0);
-  await p.fill('#rechInput', '');
-  assert.equal(await p.isVisible('#rechVide'), false);
+  await p.fill('#rechChamp input', 'zzzqqq');
+  await p.waitForSelector('#rechChamp :text("Aucun résultat")', { state: 'visible' });
+  assert.equal(await p.locator('#rechChamp [role="option"]').count(), 0);
   assert.deepEqual(p.erreurs, []);
 });

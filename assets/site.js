@@ -1,13 +1,13 @@
 /* Démarrage du site : thème, contenu, maintenance, en-tête, barre d'onglets et vues. */
 import { RM } from './mouvement.js';
-import { tournerTheme, monterOutils, toast as toastVerre } from './glass.js';
+import { tournerTheme, monterOutils, monterRecherche, toast as toastVerre } from './glass.js';
 import { chargerContenu, lireJeton, lirePortfolio, lireGalerie, appeler, ecrireJeton, effacerJeton, memoriserContenu } from './api.js';
 import { el } from './dom.js';
 import { ongletsVisibles, contactVisible, parties, couleurPartie, ongletPerso } from './model.js';
 import { parse, format } from './router.js';
 import { monterBarre } from './nav.js';
 import { rendreVue, couleurOnglet, reglerFleches } from './render.js';
-import { construireIndex, chercher } from './search.js';
+import { construireIndex } from './search.js';
 import { ouvrirFiche, fermerFiche, ficheOuverte } from './fiche.js';
 import { corpsContact, corpsFiche, titreFiche, fondFiche, corpsApercuFichier } from './cartes.js';
 import { apparitions } from './apparition.js';
@@ -49,7 +49,7 @@ function choisirTheme(choix, bouton) {
   try { if (choix === 'auto') localStorage.removeItem('ab-theme'); else localStorage.setItem('ab-theme', choix); } catch { /* navigation privée */ }
   const t = choix === 'auto' ? themeSysteme() : choix;
   if (t === root.dataset.theme) { majOutils(); return; }
-  tournerTheme(RM ? null : bouton, () => { appliquerTheme(t); const s = $('themeBtn') && $('themeBtn').querySelector('svg'); if (s && !RM) { $('themeBtn').classList.add('tourne'); s.addEventListener('animationend', () => $('themeBtn').classList.remove('tourne'), { once: true }); } });
+  tournerTheme(RM ? null : bouton, () => { appliquerTheme(t); const b = $('themeBtn'); if (b && !RM) { b.setAttribute('data-tourne', ''); b.addEventListener('animationend', () => b.removeAttribute('data-tourne'), { once: true }); } });
 }
 appliquerTheme(root.dataset.theme || 'dark');
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => { if (!themeMemorise()) appliquerTheme(e.matches ? 'light' : 'dark'); });
@@ -109,56 +109,53 @@ function aller(onglet) {
   afficher();
 }
 
-/* ---------- Recherche ---------- */
+/* ---------- Recherche : GlassSearch de Liquid Glass UI ----------
+   Une famille par genre de résultat (Parcours, Liens, Portfolio, Contact) : vide, le champ les fait sortir en gouttes ;
+   on tape, il grandit vers ses résultats, classés par le composant. */
 const rech = { ouvert: false };
 const indexer = () => { etat.index = construireIndex(etat.contenu, listeDossiers()); };
-function afficherResultats() {
-  const q = $('rechInput').value.trim();
-  const res = q ? chercher(etat.index || [], q) : [];
-  $('rechRes').replaceChildren(...res.map((r) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.cible = r.hash;
-    const type = document.createElement('small');
-    type.className = 'rech-type';
-    type.textContent = r.type;
-    const titre = document.createElement('b');
-    titre.textContent = r.titre;
-    b.append(type, titre);
-    if (r.extrait) { const x = document.createElement('small'); x.textContent = r.extrait; b.append(x); }
-    const li = document.createElement('li');
-    li.append(b);
-    return li;
-  }));
-  $('rechVide').hidden = !(q && !res.length);
-  $('rechVide').textContent = `Aucun résultat pour « ${q} ».`;
+const IC = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const FAMILLES = [
+  { value: 'parcours', label: 'Parcours', icone: IC('<path d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>') },
+  { value: 'liens', label: 'Liens', icone: IC('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>') },
+  { value: 'portfolio', label: 'Portfolio', icone: IC('<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>') },
+  { value: 'contact', label: 'Contact', icone: IC('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>') },
+];
+const familleDe = (type) => (type === 'Lien' ? 'liens' : type === 'Portfolio' ? 'portfolio' : type === 'Contact' ? 'contact' : 'parcours');
+function couches() {
+  const index = etat.index || [];
+  return FAMILLES.map((f) => ({ ...f, items: index.map((r, i) => ({ r, i })).filter(({ r }) => familleDe(r.type) === f.value)
+    .map(({ r, i }) => ({ value: String(i), label: r.titre, description: [r.type, r.extrait].filter(Boolean).join(' · '), keywords: [r.texte] })) }))
+    .filter((f) => f.items.length);
+}
+function monterChamp() {
+  monterRecherche($('rechChamp'), { couches: couches(), arrive: true, className: 'w-full',
+    onChoix: (valeur) => {
+      const r = (etat.index || [])[Number(valeur)];
+      if (!r) return;
+      fermerRecherche(false);
+      if (location.hash !== r.hash) history.pushState(null, '', r.hash);
+      afficher();
+      $('vue').focus({ preventScroll: true });
+    } });
 }
 function ouvrirRecherche() {
   if (!etat.index) indexer();
   rech.ouvert = true;
   $('recherche').hidden = false;
-  $('rechInput').focus();
-  $('rechInput').select();
-  afficherResultats();
-  chargerPortfolio().then(() => { indexer(); if (rech.ouvert) afficherResultats(); });
+  monterChamp();
+  const champ = $('rechChamp').querySelector('input');
+  if (champ) champ.focus();
+  chargerPortfolio().then(() => { indexer(); if (rech.ouvert) monterChamp(); });
 }
 function fermerRecherche(rendreFocus = true) {
   rech.ouvert = false;
   $('recherche').hidden = true;
   if (rendreFocus && etat.barre) etat.barre.recherche.focus();
 }
-$('rechInput').addEventListener('input', afficherResultats);
 $('rechFermer').addEventListener('click', () => fermerRecherche());
-$('recherche').addEventListener('click', (e) => {
-  if (e.target === $('recherche')) { fermerRecherche(); return; }
-  const b = e.target.closest('[data-cible]');
-  if (!b) return;
-  fermerRecherche(false);
-  if (location.hash !== b.dataset.cible) history.pushState(null, '', b.dataset.cible);
-  afficher();
-  $('vue').focus({ preventScroll: true });
-});
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && rech.ouvert) fermerRecherche(); });
+$('recherche').addEventListener('click', (e) => { if (e.target === $('recherche')) fermerRecherche(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && rech.ouvert && !$('rechChamp').querySelector('input')?.value) fermerRecherche(); });
 
 /* Portfolio et galeries : lus dans Drive à la première ouverture de leur onglet (ou de la recherche pour le portfolio) */
 function chargerDrive(onglet, frais = false) {
@@ -191,7 +188,10 @@ function dessinerPage(base, anim) {
   const defiler = () => {
     if (avant && format(avant) === k) return;
     const versRangees = avant && avant.onglet === base.onglet && avant.sous !== null && base.sous === null;
-    scrollTo({ top: versRangees ? etat.positions[k] || 0 : 0, behavior: 'instant' });
+    const y = versRangees ? etat.positions[k] || 0 : 0;
+    scrollTo({ top: y, behavior: 'instant' });
+    /* les îlots du kit (accordéon…) se dessinent à l'image suivante : on remet la position ensuite */
+    if (y) requestAnimationFrame(() => requestAnimationFrame(() => scrollTo({ top: y, behavior: 'instant' })));
   };
   const dessiner = () => { rendreVue(vue, etat.contenu, base, etat.drive[base.onglet]); reflet(vue); apparitions(vue); reglerFleches(vue); defiler(); };
   if (!anim || RM || !avant || !vue.animate) { dessiner(); return; }
@@ -350,7 +350,7 @@ document.querySelector('.skip').addEventListener('click', (e) => { e.preventDefa
 /* bouton Copier (Contact) */
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copier]');
-  if (!b) return;
+  if (!b || b.closest('[data-lg-ilot]')) return;
   const lien = /^https?:/.test(b.dataset.copier);
   try { await navigator.clipboard.writeText(b.dataset.copier); toast(lien ? 'Lien copié' : 'E-mail copié'); } catch { if (!lien) location.href = 'mailto:' + b.dataset.copier; }
 });

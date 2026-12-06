@@ -55,7 +55,7 @@ export function activer(site) {
 
   async function publier() {
     const erreurs = valider(b.contenu);
-    if (erreurs.length) { barre.dire(`${erreurs.length} champ${erreurs.length > 1 ? 's' : ''} à corriger avant de publier.`); return; }
+    if (erreurs.length) { barre.dire(`${erreurs.length} champ${erreurs.length > 1 ? 's' : ''} à corriger avant de publier.`); return false; }
     barre.occupe(true);
     barre.dire('Publication…');
     try {
@@ -87,6 +87,7 @@ export function activer(site) {
         barre.dire('Session expirée : reconnecte-toi (appui long sur ton nom). Tes modifications sont gardées.');
         site.reconnexion();
       } else barre.dire(MESSAGES[err.code] || MESSAGES.interne);
+      return false;
     } finally {
       barre.occupe(false);
     }

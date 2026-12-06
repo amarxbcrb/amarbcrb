@@ -63,3 +63,9 @@ export async function demarrer({ contenu, motDePasse } = {}) {
     fermer: async () => { await Promise.all(contextes.map((c) => c.close().catch(() => {}))); await navigateur.close(); await site.fermer(); await faux.fermer(); },
   };
 }
+
+/* Publier : la barre d'édition a un « Glisser pour publier » (Slide to Confirm de Liquid Glass UI) ; au clavier, Fin le pousse au bout */
+export async function publier(p) {
+  await p.focus('.barre-edition .glisser-publier [role="slider"]');
+  await p.keyboard.press('End');
+}

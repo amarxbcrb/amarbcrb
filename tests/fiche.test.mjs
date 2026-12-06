@@ -35,7 +35,8 @@ test('icône Contact (bulle de message) de l\'en-tête ouvre la fiche Contact (#
 test('Me contacter ouvre la même fiche', async () => {
   reinit();
   const p = await env.page();
-  await p.click('#vue a:has-text("Me contacter")');
+  await p.click('#vue .popover-contact button:has-text("Me contacter")');
+  await p.click('button:has-text("Tout voir")');
   await ouverte(p);
   assert.equal(await p.evaluate(() => location.hash), '#contact');
   assert.equal(await p.innerText('#ficheTitre'), 'Contact');

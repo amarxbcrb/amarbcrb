@@ -23,10 +23,23 @@ const racines = new WeakMap<Element, Root>()
 function monter(el: Element, noeud: ReactNode) {
   let r = racines.get(el)
   if (!r) { r = createRoot(el); racines.set(el, r); el.setAttribute('data-lg-ilot', '') }
-  /* tout de suite dans la page : le code du site cherche ces éléments juste après */
-  flushSync(() => r!.render(noeud))
+  /* Dans la page : tout de suite (le code du site cherche ces éléments juste après).
+     Pas encore dans la page (une vue que le site construit avant de l'afficher) : au premier
+     dessin où il y est, car les composants mesurent leur texte et leur taille en montant. */
+  let dernier = noeud
+  let attend = false
+  const dessiner = () => flushSync(() => r!.render(dernier))
+  const plusTard = () => {
+    if (attend) return
+    attend = true
+    let n = 0
+    const voir = () => { if (el.isConnected) { attend = false; dessiner() } else if (n++ < 600) requestAnimationFrame(voir); else attend = false }
+    requestAnimationFrame(voir)
+  }
+  const rendre = (x: ReactNode) => { dernier = x; if (el.isConnected) dessiner(); else plusTard() }
+  rendre(noeud)
   return {
-    maj: (n: ReactNode) => flushSync(() => r!.render(n)),
+    maj: rendre,
     demonter: () => { r!.unmount(); racines.delete(el); el.removeAttribute('data-lg-ilot') },
   }
 }
@@ -74,7 +87,7 @@ function OutilsVue({ theme, icone, contact, iconeContact, onTheme, onContact }: 
     <GlassButtonGroup aria-label="Préférences" size="lg" className="tools">
       <GlassMenu open={ouvert} onOpenChange={setOuvert}>
         <GlassMenuTrigger asChild>
-          <GlassButtonGroupItem id="themeBtn" ref={bouton} aria-label="Changer de thème" title="Thème" className="size-11 px-0">
+          <GlassButtonGroupItem id="themeBtn" ref={bouton} aria-label="Changer de thème" title="Thème" className="size-11 h-11 min-w-11 px-0">
             {svg(icone)}
           </GlassButtonGroupItem>
         </GlassMenuTrigger>
@@ -90,7 +103,7 @@ function OutilsVue({ theme, icone, contact, iconeContact, onTheme, onContact }: 
         </GlassMenuContent>
       </GlassMenu>
       {contact && (
-        <GlassButtonGroupItem id="contactBtn" aria-label="Contact" title="Contact" className="size-11 px-0" onClick={onContact}>
+        <GlassButtonGroupItem id="contactBtn" aria-label="Contact" title="Contact" className="size-11 h-11 min-w-11 px-0" onClick={onContact}>
           {svg(iconeContact)}
         </GlassButtonGroupItem>
       )}
@@ -103,7 +116,7 @@ type Contact = { libelle: string; email?: string; linkedin?: string; onCopier: (
 export function monterPopoverContact(el: Element, p: Contact) {
   return monter(el, (
     <GlassPopover>
-      <GlassPopoverTrigger className="btn">{p.libelle}</GlassPopoverTrigger>
+      <GlassPopoverTrigger>{p.libelle}</GlassPopoverTrigger>
       <GlassPopoverContent className="w-72">
         <GlassPopoverTitle>Me contacter</GlassPopoverTitle>
         <GlassPopoverDescription>{p.email || 'Mes coordonnées'}</GlassPopoverDescription>
@@ -119,11 +132,11 @@ export function monterPopoverContact(el: Element, p: Contact) {
 }
 
 /* ---------- Action Button ---------- */
-type Action = { libelle: string; enCours?: string; reussi?: string; echec?: string; icone?: string; onAction: () => unknown; className?: string; attrs?: Record<string, string> }
+type Action = { size?: 'sm' | 'md' | 'lg'; material?: 'clear' | 'tinted'; libelle: string; enCours?: string; reussi?: string; echec?: string; icone?: string; onAction: () => unknown; className?: string; attrs?: Record<string, string> }
 export function monterBoutonAction(el: Element, p: Action) {
   return monter(el, (
     <GlassActionButton
-      size="md" className={p.className} pendingLabel={p.enCours} successLabel={p.reussi} errorLabel={p.echec} resetAfter={2200}
+      size={p.size ?? 'md'} material={p.material} className={p.className} pendingLabel={p.enCours} successLabel={p.reussi} errorLabel={p.echec} resetAfter={2200}
       icon={p.icone ? svg(p.icone) : undefined} onAction={p.onAction} {...(p.attrs ?? {})}
     >
       {p.libelle}

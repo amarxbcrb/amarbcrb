@@ -103,21 +103,18 @@ if(matchMedia('(pointer: coarse)').matches&&((navigator.hardwareConcurrency||8)<
 <button class="btn pastille-visiteur" id="visiteur" type="button" hidden>Mode visiteur</button>
 <div id="navHote"></div>
 
-<div id="fiche" role="dialog" aria-modal="true" aria-labelledby="ficheTitre" hidden>
-  <div class="fiche-feuille glass" id="feuille">
-    <div class="fiche-tete" id="ficheTete"><span class="poignee" aria-hidden="true"></span>
-      <h2 id="ficheTitre"></h2>
-      <button type="button" id="ficheFermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div id="ficheCorps"></div>
-  </div>
+<!-- fiche : la tête et le corps sont posés dans le Dialog de Liquid Glass UI quand une fiche s'ouvre (assets/fiche.js) -->
+<div id="ficheReserve" hidden>
+  <div class="fiche-tete" id="ficheTete">
+    <h2 id="ficheTitre"></h2>
+    <button type="button" id="ficheFermer" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+  <div id="ficheCorps"></div>
 </div>
 <div id="recherche" role="dialog" aria-modal="true" aria-label="Recherche" hidden>
-  <div class="rech-in glass">
-    <div class="rech-champ"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="rechInput" type="search" placeholder="Rechercher dans le site" autocomplete="off" enterkeyhint="search" aria-label="Rechercher dans le site">
-      <button type="button" id="rechFermer" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <ul id="rechRes" class="rech-res"></ul>
-    <p id="rechVide" class="vide" hidden></p>
+  <!-- le champ est le GlassSearch de Liquid Glass UI : il grandit vers ses résultats, ses familles sortent en gouttes -->
+  <div class="rech-in">
+    <div id="rechChamp" class="rech-verre"></div>
+    <button type="button" id="rechFermer" class="rech-fermer" aria-label="Fermer la recherche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
   </div>
 </div>
 <div id="lb" role="dialog" aria-modal="true" aria-label="Aperçu">

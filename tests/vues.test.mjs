@@ -171,13 +171,15 @@ test('langues : drapeau devant chaque langue, deviné ou choisi', async () => {
 test('profil en accordéon : une partie par paragraphe, une seule ouverte à la fois', async () => {
   reinit();
   const p = await env.page({ chemin: '/#parcours' });
-  const parties = p.locator('#vue .profil .accordeon details');
+  /* Accordion de Liquid Glass UI (tuiles) */
+  const parties = p.locator('#vue .profil .accordeon [data-glass-accordion-item]');
+  await parties.first().waitFor();
   assert.ok(await parties.count() >= 3);
-  assert.equal(await p.locator('#vue .profil .accordeon details[open]').count(), 1);
+  assert.equal(await p.locator('#vue .profil .accordeon [data-glass-accordion-item][data-open]').count(), 1);
   assert.equal(await p.isVisible('#vue .profil-texte'), false);
-  await parties.nth(2).locator('summary').click();
-  assert.equal(await parties.nth(2).getAttribute('open'), '');
-  assert.equal(await p.locator('#vue .profil .accordeon details[open]').count(), 1);
+  await parties.nth(2).locator('button').first().click();
+  await p.waitForSelector('#vue .profil .accordeon [data-glass-accordion-item]:nth-child(3)[data-open]');
+  assert.equal(await p.locator('#vue .profil .accordeon [data-glass-accordion-item][data-open]').count(), 1);
   assert.equal(await hash(p), '#parcours');
 });
 
@@ -200,7 +202,7 @@ test('accueil : carrousel (domaines puis projet phare), salutation, compteurs, r
   assert.equal(await p.locator('#vue .accueil .rangee:has(h2:text-is("Certifications"))').count(), 0);
   assert.equal(await p.locator('#vue .rangee:has(h2:text-is("Ce que je fais")) a.voir').count(), 0);
   assert.match(await p.innerText('#vue .carte-domaine >> nth=2'), /Montage vidéo[\s\S]*Vidéos courtes/);
-  assert.equal(await p.getAttribute('#vue .accueil .acts a:has-text("Me contacter")', 'href'), '#contact');
+  assert.match(await p.innerText('#vue .accueil .acts .popover-contact button'), /^Me contacter/);
 });
 
 test('accueil : carrousel qui défile seul (sauf mouvement réduit), repères affichés tels quels', async () => {
@@ -315,13 +317,12 @@ test('couleur par rubrique : Formation bleu, Certifications vert, catégories de
   assert.equal(pc, vert);
 });
 
-test('fiche : poignée et période à la couleur de la rubrique, Contact sans couleur de rubrique', async () => {
+test('fiche : panneau et période à la couleur de la rubrique, Contact sans couleur de rubrique', async () => {
   reinit();
   const p = await env.page({ chemin: '/#parcours/certifications/k1' });
   await ouverte(p);
-  const lire = () => p.evaluate(() => [getComputedStyle(document.getElementById('feuille')).getPropertyValue('--pc').trim(),
-    getComputedStyle(document.documentElement).getPropertyValue('--c-green').trim(), getComputedStyle(document.documentElement).getPropertyValue('--c-blue').trim(),
-    getComputedStyle(document.querySelector('#feuille .poignee')).backgroundColor]);
+  const lire = () => p.evaluate(() => [getComputedStyle(document.getElementById('fiche')).getPropertyValue('--pc').trim(),
+    getComputedStyle(document.documentElement).getPropertyValue('--c-green').trim(), getComputedStyle(document.documentElement).getPropertyValue('--c-blue').trim()]);
   let [pc, vert] = await lire();
   assert.equal(pc, vert);
   await p.keyboard.press('Escape');
@@ -383,13 +384,13 @@ test('fiche façon Nuvio : bannière, description, « Détails » en lignes libe
   assert.equal(await p.locator('#ficheCorps .fiche-banniere .visuel').count(), 1);
   assert.equal(await p.innerText('#ficheCorps h3'), 'Détails');
   assert.deepEqual(await details(), [['Lieu', "CHU Nedir Mohamed, Tizi-Ouzou"], ['Période', 'juin 2023 – août 2023'], ['Durée', '3 mois'], ['Statut', 'Terminé']]);
-  assert.equal(await p.evaluate(() => document.getElementById('feuille').style.getPropertyValue('--fond')), '');
+  assert.equal(await p.evaluate(() => document.getElementById('fiche').style.getPropertyValue('--fond')), '');
   await p.keyboard.press('Escape');
   await p.evaluate(() => { location.hash = '#parcours/certifications/k1'; });
   await ouverte(p);
   assert.deepEqual(await details(), [['Organisme', "Google · Coursera"], ['Année', "2024-2025"], ['Statut', 'Obtenu']]);
   assert.match(await p.getAttribute('#ficheCorps .fiche-banniere img', 'src'), /\?cert$/);
-  assert.match(await p.evaluate(() => document.getElementById('feuille').style.getPropertyValue('--fond')), /^url\(".*\?cert"\)$/);
+  assert.match(await p.evaluate(() => document.getElementById('fiche').style.getPropertyValue('--fond')), /^url\(".*\?cert"\)$/);
   assert.equal(await p.getAttribute('#ficheCorps a.btn:has-text("Voir le certificat")', 'href'), 'https://coursera.org/verify/ABC');
   await p.keyboard.press('Escape');
   await p.evaluate(() => { location.hash = '#parcours/formation/f1'; });

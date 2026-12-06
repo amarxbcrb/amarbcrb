@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { demarrer } from './helpers.mjs';
+import { demarrer, publier } from './helpers.mjs';
 import { construireIndex } from '../assets/search.js';
 import { normaliser } from '../assets/model.js';
 
@@ -68,7 +68,7 @@ test('conflit puis « Recharger » sans réseau → message, brouillon gardé', 
   await p.keyboard.type('Local');
   await p.locator('#vue h1.salut').evaluate((x) => x.blur());
   env.faux.etat.version += 1;
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publier(p);
   await p.waitForSelector('.conflit-edition button:has-text("Recharger")');
   env.faux.regler({ panne: true });
   p.once('dialog', (d) => d.accept());

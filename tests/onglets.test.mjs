@@ -64,8 +64,8 @@ test('recherche : trouve une carte d\'onglet libre et ouvre sa fiche', async () 
   reinit(ASTRO);
   const p = await env.page();
   await p.click('.nav-search');
-  await p.fill('#rechInput', 'régulus');
-  await p.click('#rechRes [data-cible="#tabastro/rg1/ct1"]');
+  await p.fill('#rechChamp input', 'régulus');
+  await p.click('#rechChamp [role="option"]:has-text("Occultation de Régulus")');
   await p.waitForSelector('#fiche', { state: 'visible' });
   assert.equal(await p.innerText('#ficheTitre'), 'Occultation de Régulus');
 });

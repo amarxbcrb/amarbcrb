@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { demarrer } from './helpers.mjs';
+import { demarrer, publier } from './helpers.mjs';
 
 const DEFAUT = () => JSON.parse(readFileSync(new URL('../content/default.json', import.meta.url), 'utf8'));
 const jeton = () => JSON.stringify({ jeton: 'jeton-' + (Date.now() + 864e5), expire: Date.now() + 864e5 });
@@ -51,7 +51,7 @@ test('+ Ajouter une formation : fin avant début → erreur sur le champ, Publie
   await p.waitForSelector('#ficheCorps [data-erreur="fin"]:has-text("La fin doit être après le début")');
   await p.keyboard.press('Escape');
   await p.waitForSelector('#fiche', { state: 'hidden' });
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publier(p);
   await p.waitForSelector('.barre-edition [role="status"]:has-text("à corriger")');
   await p.click('button[aria-label="Modifier : Master 2 Qualité"]');
   await p.fill('#ficheCorps [name="fin"]', '2027-06');

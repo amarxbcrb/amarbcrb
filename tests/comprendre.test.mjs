@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { demarrer } from './helpers.mjs';
+import { demarrer, publier } from './helpers.mjs';
 import { normaliser } from '../assets/model.js';
 
 const DEFAUT = () => JSON.parse(readFileSync(new URL('../content/default.json', import.meta.url), 'utf8'));
@@ -40,7 +40,9 @@ test('Accueil : qui je suis, puis « Voir mon parcours » et « Me contacter »,
   assert.ok(ordre.indexOf('salut') < ordre.indexOf('carrousel'), ordre.join(','));
   assert.ok(ordre.indexOf('acts') < ordre.indexOf('carrousel'), ordre.join(','));
   const boutons = await p.$$eval('#vue .accueil > .acts a', (xs) => xs.map((x) => [x.textContent, x.getAttribute('href'), x.classList.contains('pri')]));
-  assert.deepEqual(boutons.slice(0, 2), [['Voir mon parcours', '#parcours', true], ['Me contacter', '#contact', false]]);
+  assert.deepEqual(boutons.slice(0, 1), [['Voir mon parcours', '#parcours', true]]);
+  /* « Me contacter » : Popover de Liquid Glass UI juste après */
+  assert.match(await p.innerText('#vue .accueil > .acts .popover-contact button'), /^Me contacter/);
 });
 
 test('mode Modifier : la phrase d\'un onglet se modifie sur place et se publie', async () => {
@@ -53,7 +55,7 @@ test('mode Modifier : la phrase d\'un onglet se modifie sur place et se publie',
   await p.keyboard.press('Control+A');
   await p.keyboard.type('Affiches, logos et vidéos.');
   await p.locator('#vue p.sous-titre').evaluate((x) => x.blur());
-  await p.click('.barre-edition button:has-text("Publier")');
+  await publier(p);
   await p.waitForSelector('.barre-edition [role="status"]:has-text("Publié")');
   assert.equal(env.faux.etat.contenu.onglets.portfolio.sousTitre, 'Affiches, logos et vidéos.');
 });

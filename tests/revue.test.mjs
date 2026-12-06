@@ -48,8 +48,8 @@ test('fiche d\'un autre onglet ouverte depuis la recherche : la page reste derri
   reinit();
   const p = await env.page({ chemin: '/#liens' });
   await p.click('.nav-search');
-  await p.fill('#rechInput', 'biologie moléculaire');
-  await p.click('#rechRes [data-cible^="#parcours/competences/"] >> nth=0');
+  await p.fill('#rechChamp input', 'biologie moléculaire');
+  await p.click('#rechChamp [role="option"]:has-text("Compétence") >> nth=0');
   await p.waitForSelector('#fiche', { state: 'visible' });
   assert.equal(await p.locator('#vue .v-liens').count(), 1);
   await p.keyboard.press('Escape');
