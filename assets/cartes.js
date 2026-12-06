@@ -331,7 +331,7 @@ export function corpsFiche(x, partie, perso = null, onglet = null, nom = '') {
       x.techniques.length ? [el('h3', { class: 'fiche-sous-titre' }, 'Techniques'), el('ul', { class: 'techniques' }, x.techniques.map((t) => el('li', {}, t)))] : null);
   }
   if (partie === 'certifications') {
-    return el('div', { class: 'fiche-contenu' }, el('div', { class: 'fiche-banniere fiche-certif' }, visuelCertificat(x, nom)),
+    return el('div', { class: 'fiche-contenu' }, typeMedia(x.image) === 'youtube' ? banniere(x.image, x.titre) : el('div', { class: 'fiche-banniere fiche-certif' }, visuelCertificat(x, nom)),
       details([['Organisme', x.organisme], ['Année', x.annee], ['Statut', 'Obtenu']]), boutonCertificat(x));
   }
   return el('div', { class: 'fiche-contenu' });
