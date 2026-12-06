@@ -1010,7 +1010,7 @@ html[data-profil] .top::before{opacity:0}
 
 /* recherche : champ d'un bord à l'autre, la croix dans le champ */
 .rech-in{position:relative}
-.rech-in>.rech-fermer{position:absolute;top:4px;right:4px;width:40px;height:40px;z-index:5}
+.rech-in>.rech-fermer{position:absolute;top:2px;right:2px;width:44px;height:44px;z-index:5}
 .rech-verre input{padding-right:46px!important}
 
 /* engagement : pastille d'icône, rôle, association, période, texte */
