@@ -208,7 +208,7 @@ function dessinerPage(base, anim) {
     return;
   }
   dessiner();
-  vue.animate([{ opacity: 0, transform: `translateY(10px)`, }, { opacity: 1, transform: 'none' }],
+  vue.animate([{ opacity: 0, transform: `translateX(${sens * 40}px)`, filter: 'blur(12px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
     { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
 }
 
