@@ -1267,10 +1267,10 @@ body.edition .ajout.ajout-tete{min-height:44px}
 .frise .point,.point{background:var(--pc);border-color:var(--pc);box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--pc) 22%,transparent)}
 /* changement d'onglet en flou de mouvement : la page file sur le côté en s'étirant et en se floutant,
    la nouvelle arrive floue puis devient nette (appareils peu puissants : glissé simple sans flou, plus haut) */
-:root::view-transition-old(vue),:root:not(.leger)::view-transition-old(vue){animation:doux-part .35s cubic-bezier(.4,0,.6,1) both}
-:root::view-transition-new(vue),:root:not(.leger)::view-transition-new(vue){animation:doux-vient .7s cubic-bezier(.16,1,.3,1) .08s both}
-:root[data-sens=arriere]::view-transition-old(vue),:root:not(.leger)[data-sens=arriere]::view-transition-old(vue){animation-name:doux-part-d}
-:root[data-sens=arriere]::view-transition-new(vue),:root:not(.leger)[data-sens=arriere]::view-transition-new(vue){animation-name:doux-vient-d}
+:root::view-transition-old(vue),:root:not(.leger)::view-transition-old(vue),:root.leger::view-transition-old(vue){animation:doux-part .35s cubic-bezier(.4,0,.6,1) both}
+:root::view-transition-new(vue),:root:not(.leger)::view-transition-new(vue),:root.leger::view-transition-new(vue){animation:doux-vient .7s cubic-bezier(.16,1,.3,1) .08s both}
+:root[data-sens=arriere]::view-transition-old(vue),:root:not(.leger)[data-sens=arriere]::view-transition-old(vue),:root.leger[data-sens=arriere]::view-transition-old(vue){animation-name:doux-part-d}
+:root[data-sens=arriere]::view-transition-new(vue),:root:not(.leger)[data-sens=arriere]::view-transition-new(vue),:root.leger[data-sens=arriere]::view-transition-new(vue){animation-name:doux-vient-d}
 @keyframes doux-part-d{to{opacity:0;transform:translateX(40px);filter:blur(12px)}}
 @keyframes doux-vient-d{from{opacity:0;transform:translateX(-40px);filter:blur(12px)}}
 @keyframes doux-part{to{opacity:0;transform:translateX(-40px);filter:blur(12px)}}
