@@ -1267,14 +1267,12 @@ body.edition .ajout.ajout-tete{min-height:44px}
 .frise .point,.point{background:var(--pc);border-color:var(--pc);box-shadow:0 0 0 3px var(--bg),0 0 0 6px color-mix(in srgb,var(--pc) 22%,transparent)}
 /* changement d'onglet en flou de mouvement : la page file sur le côté en s'étirant et en se floutant,
    la nouvelle arrive floue puis devient nette (appareils peu puissants : glissé simple sans flou, plus haut) */
-:root:not(.leger)::view-transition-old(vue){animation:flou-part .22s cubic-bezier(.5,0,.9,.4) both}
-:root:not(.leger)::view-transition-new(vue){animation:flou-vient .38s cubic-bezier(.15,.75,.25,1) both}
-:root:not(.leger)[data-sens=arriere]::view-transition-old(vue){animation-name:flou-part-d}
-:root:not(.leger)[data-sens=arriere]::view-transition-new(vue){animation-name:flou-vient-d}
-@keyframes flou-part{to{opacity:0;transform:translateX(-48px) scaleX(1.06);filter:blur(14px)}}
-@keyframes flou-part-d{to{opacity:0;transform:translateX(48px) scaleX(1.06);filter:blur(14px)}}
-@keyframes flou-vient{from{opacity:0;transform:translateX(56px) scaleX(1.06);filter:blur(14px)}}
-@keyframes flou-vient-d{from{opacity:0;transform:translateX(-56px) scaleX(1.06);filter:blur(14px)}}
+:root::view-transition-old(vue),:root:not(.leger)::view-transition-old(vue){animation:doux-part .18s cubic-bezier(.4,0,1,1) both}
+:root::view-transition-new(vue),:root:not(.leger)::view-transition-new(vue){animation:doux-vient .42s cubic-bezier(.16,1,.3,1) .06s both}
+:root[data-sens]::view-transition-old(vue),:root:not(.leger)[data-sens]::view-transition-old(vue){animation-name:doux-part}
+:root[data-sens]::view-transition-new(vue),:root:not(.leger)[data-sens]::view-transition-new(vue){animation-name:doux-vient}
+@keyframes doux-part{to{opacity:0;transform:scale(.985)}}
+@keyframes doux-vient{from{opacity:0;transform:translateY(10px)}}
 /* « + Publier » : choix de ce qu'on ajoute et où, depuis n'importe quel onglet */
 .hub{display:grid;gap:18px;padding-bottom:8px}
 .hub-groupe h3{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--tx2)}
@@ -1290,14 +1288,14 @@ body.edition .ajout.ajout-tete{min-height:44px}
 /* ===== Style AMAR : graphite + un seul cyan =====
    Règle : le cyan sert à l'onglet actif, aux liens, au focus et aux icônes.
    Les boutons principaux restent en encre (blanc sur sombre, noir sur clair). */
-:root{--cyan:#2bb5e8;--cyan2:#1b86b3;--danger:#ff6b5e;
---bg:#000;--sf:#131518;--sf2:#1a1d21;--card:#131518;--tx:#f3f4f6;--tx2:#9aa1a9;--tx3:#8c939b;--mut:#8c939b;--pill-sf:#2a2e33;
+:root{--cyan:#ededef;--cyan2:#a1a1aa;--danger:#ff6b5e;
+--bg:#000;--sf:#111113;--sf2:#18181b;--card:#111113;--tx:#ededef;--tx2:#a1a1aa;--tx3:#8f8f98;--mut:#8f8f98;--pill-sf:#27272a;
 --acc:#f3f4f6;--acc-tx:#f3f4f6;--on-acc:#0a0b0d;--lien:var(--cyan);
 --c-blue:var(--cyan);--c-cyan:var(--cyan);--c-teal:var(--cyan);--c-indigo:var(--cyan2);--c-purple:var(--cyan2);--c-pink:var(--cyan);
 --c-red:var(--cyan2);--c-orange:var(--cyan);--c-yellow:var(--cyan);--c-green:var(--cyan2);--pc-k:85%;
 --lg-card:rgba(22,24,28,.72);--lg-card-line:rgba(255,255,255,.09)}
-[data-theme=light]{--cyan:#066890;--cyan2:#05587a;--danger:#d93025;
---bg:#f6f7f8;--sf:#fff;--sf2:#eef0f2;--card:#fff;--tx:#0e1114;--tx2:#5a6068;--tx3:#5f656c;--mut:#6b7178;--pill-sf:#fff;
+[data-theme=light]{--cyan:#111113;--cyan2:#52525b;--danger:#d93025;
+--bg:#fafafa;--sf:#fff;--sf2:#f4f4f5;--card:#fff;--tx:#111113;--tx2:#52525b;--tx3:#5b5b63;--mut:#71717a;--pill-sf:#fff;
 --acc:#0e1114;--acc-tx:#0e1114;--on-acc:#fff;--pc-k:90%;
 --lg-card:rgba(255,255,255,.88);--lg-card-line:rgba(14,17,20,.07)}
 [data-theme=dark]{--btn-bg:#1a1d21;--btn-tx:#f3f4f6;--btn-hover:#23272c}
