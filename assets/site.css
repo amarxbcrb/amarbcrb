@@ -660,7 +660,7 @@ dialog.mediatheque::backdrop{background:rgba(0,0,0,.55);-webkit-backdrop-filter:
 .media-choix small{font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .media-vignette{position:relative;display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--fill)}
 .media-vignette img,.media-vignette video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.media-suppr{min-height:44px;border-radius:12px;font-size:13px;font-weight:600;color:var(--c-red);background:var(--fill)}
+.media-suppr{min-height:44px;border-radius:12px;font-size:13px;font-weight:600;color:var(--danger,#ff453a);background:var(--fill)}
 /* ===== Édition sur le site (propriétaire) ===== */
 .brand{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pastille-modifier{position:fixed;z-index:31;right:16px;bottom:calc(env(safe-area-inset-bottom) + var(--navh) + 30px);min-height:44px;padding:0 18px;font-size:14px;box-shadow:0 8px 24px var(--lg-sh)}
@@ -704,7 +704,7 @@ body.edition .outils-texte .outil svg{width:18px;height:18px}
 .edition-form textarea{resize:vertical}
 .edition-form .case{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:500}
 .edition-form .case input{width:20px;height:20px}
-.edition-form .erreur{color:var(--c-red);font-size:13px}
+.edition-form .erreur{color:var(--danger,#ff453a);font-size:13px}
 .edition-form .erreur:empty{display:none}
 .edition-form .acts{display:flex;gap:8px}
 body:not(.edition) .rangee[data-vide],body:not(.edition) :is(.v-liens .liste-categories,.v-liens .titre-categories){display:none}
@@ -1287,3 +1287,23 @@ body.edition .ajout.ajout-tete{min-height:44px}
 /* onglets de filtre : libellés inactifs assez contrastés */
 .filtre-liens button,.filtre-liens button span{color:var(--tx2)}
 .filtre-liens button[aria-selected=true],.filtre-liens button[aria-selected=true] span,.filtre-liens button[data-state=active],.filtre-liens button[data-state=active] span{color:var(--tx)}
+/* ===== Style AMAR : graphite + un seul cyan =====
+   Règle : le cyan sert à l'onglet actif, aux liens, au focus et aux icônes.
+   Les boutons principaux restent en encre (blanc sur sombre, noir sur clair). */
+:root{--cyan:#2bb5e8;--cyan2:#1b86b3;--danger:#ff6b5e;
+--bg:#000;--sf:#131518;--sf2:#1a1d21;--card:#131518;--tx:#f3f4f6;--tx2:#9aa1a9;--tx3:#8c939b;--mut:#8c939b;--pill-sf:#2a2e33;
+--acc:#f3f4f6;--acc-tx:#f3f4f6;--on-acc:#0a0b0d;--lien:var(--cyan);
+--c-blue:var(--cyan);--c-cyan:var(--cyan);--c-teal:var(--cyan);--c-indigo:var(--cyan2);--c-purple:var(--cyan2);--c-pink:var(--cyan);
+--c-red:var(--cyan2);--c-orange:var(--cyan);--c-yellow:var(--cyan);--c-green:var(--cyan2);--pc-k:85%;
+--lg-card:rgba(22,24,28,.72);--lg-card-line:rgba(255,255,255,.09)}
+[data-theme=light]{--cyan:#066890;--cyan2:#05587a;--danger:#d93025;
+--bg:#f6f7f8;--sf:#fff;--sf2:#eef0f2;--card:#fff;--tx:#0e1114;--tx2:#5a6068;--tx3:#5f656c;--mut:#6b7178;--pill-sf:#fff;
+--acc:#0e1114;--acc-tx:#0e1114;--on-acc:#fff;--pc-k:90%;
+--lg-card:rgba(255,255,255,.88);--lg-card-line:rgba(14,17,20,.07)}
+[data-theme=dark]{--btn-bg:#1a1d21;--btn-tx:#f3f4f6;--btn-hover:#23272c}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--cyan) 30%,transparent)}
+/* icônes de rubriques : fond graphite, pictogramme cyan */
+.pro-experience,.pro-formation,.eng-ico,.ct-ico-mail,.ct-ico-linkedin{background:color-mix(in srgb,var(--cyan) 14%,var(--sf2));color:var(--cyan);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cyan) 22%,transparent)}
+/* carte résumé : un seul halo cyan sur graphite */
+.carte-resume{background:radial-gradient(120% 100% at 0% 0%,color-mix(in srgb,var(--cyan) 30%,#000),transparent 62%),#0c0e10}

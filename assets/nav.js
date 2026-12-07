@@ -165,7 +165,7 @@ export function jellyNav({wrap,track,canvas,items,onSelect,active}){
       else{is=24;const top=H/2-(is+4+14)/2;ctx.font=`${on?700:500} ${W/N<70?11:12}px ${C.font}`;mw=tw-6;
         ix=cx-is/2;iy=top;tx=cx;ty=top+is+4+7;ctx.textAlign='center'}
       ctx.save();ctx.translate(ix,iy);ctx.scale(is/icons[i].n,is/icons[i].n);
-      ctx.lineWidth=2;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=css(col,on?1:.8);ctx.stroke(icons[i].p);ctx.restore();
+      ctx.lineWidth=2;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle=on?css(col,1):C.mut;ctx.stroke(icons[i].p);ctx.restore();
       ctx.fillStyle=on?css(col,1):C.mut;ctx.textBaseline='middle';ctx.fillText(txt,tx,ty,mw);ctx.restore()})}
   const iconCv=document.createElement('canvas'),ictx=iconCv.getContext('2d');
   function drawIcons(ctx,f,g){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,iconCv.width,iconCv.height);

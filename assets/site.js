@@ -41,7 +41,7 @@ function majOutils() {
 }
 function appliquerTheme(t) {
   root.dataset.theme = t;
-  $('metaTheme').content = t === 'dark' ? '#0d0d0d' : '#f5f5f7';
+  $('metaTheme').content = t === 'dark' ? '#000000' : '#f6f7f8';
   majOutils();
 }
 /* Menu du thème : la page change derrière une bande de couleur (Sweep de Liquid Glass UI) */

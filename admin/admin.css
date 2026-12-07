@@ -5,7 +5,7 @@
 .connexion h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
 .connexion p{color:var(--tx2)}
 .connexion .btn{margin-top:6px}
-.erreur{color:var(--c-red);font-size:14px;min-height:1px}
+.erreur{color:var(--danger,#ff453a);font-size:14px;min-height:1px}
 .erreur:empty{display:none}
 label{font-size:14px;font-weight:600;color:var(--tx2)}
 input[type=text],input[type=password],input[type=url],input[type=email],input:not([type]),textarea,select{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:.75px solid var(--line2);background:var(--fill);color:var(--tx);font:inherit;font-size:16px;outline:none}
@@ -70,7 +70,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--acc)}
 .ligne .monter:disabled,.ligne .descendre:disabled{opacity:.3}
 .ligne .actions{display:flex;gap:8px;margin:6px 0 0 24px}
 .ligne .actions .btn{min-height:34px;padding:0 14px;font-size:13.5px;font-weight:600}
-.ligne .supprimer{color:var(--c-red)}
+.ligne .supprimer{color:var(--danger,#ff453a)}
 .edition{display:flex;flex-direction:column;gap:12px;margin:12px 0 4px 24px}
 .deux{display:flex;align-items:flex-end;gap:14px}.deux .champ{flex:1}
 .ajouter{align-self:flex-start;margin-top:10px;min-height:42px}
